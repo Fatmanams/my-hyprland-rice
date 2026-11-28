@@ -1,0 +1,53 @@
+# Ghostty config, converted from kitty.conf + current-theme.conf
+# Save as: ~/.config/ghostty/config
+# Reload with ctrl+shift+, or restart Ghostty
+
+# --- Font ---
+# Run `ghostty +list-fonts | grep -i jetbrains` to confirm the exact family name
+font-family = JetBrainsMono Nerd Font
+
+# --- Window ---
+background-opacity = 0.75
+window-padding-x = 10
+window-padding-y = 10
+confirm-close-surface = false
+
+# --- Shell ---
+# Not needed if fish is already your login shell (chsh -s $(which fish))
+command = fish
+
+# --- Colors: Alabaster Dark (Nikita Prokopov, MIT) ---
+foreground = #cecece
+background = #0D111A
+selection-foreground = #cecece
+selection-background = #293334
+cursor-color = #cd974b
+cursor-text = #000000
+
+# kitty's inactive_border_color is the closest match for split dividers
+split-divider-color = #323738
+
+# black
+palette = 0=#000000
+palette = 8=#777777
+# red
+palette = 1=#e25d56
+palette = 9=#f36868
+# green
+palette = 2=#73ca50
+palette = 10=#88db3f
+# yellow
+palette = 3=#e9bf57
+palette = 11=#f0bf7a
+# blue
+palette = 4=#4a88e4
+palette = 12=#6f8fdb
+# magenta
+palette = 5=#915caf
+palette = 13=#e987e9
+# cyan
+palette = 6=#23acdd
+palette = 14=#4ac9e2
+# white
+palette = 7=#cecece
+palette = 15=#ffffff
