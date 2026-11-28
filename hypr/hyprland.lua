@@ -49,11 +49,13 @@ local editor = "nvim"
 -- Launched through UWSM so each app runs as a systemd unit in the session.
 --
 hl.on("hyprland.start", function()
+  hl.exec_cmd("systemctl --user start hyprpolkitagent")
     hl.exec_cmd("uwsm app -- waybar")
     hl.exec_cmd("uwsm app -- awww-daemon")
     hl.exec_cmd("sleep 1 && awww img /home/fatman/Pictures/Wallpapers/wallpaperflare.com_wallpaper.jpg")
     -- hl.exec_cmd("openrgb")
     hl.exec_cmd("systemctl --user start hyprland-session.target")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
 end)
 
 hl.on("hyprland.shutdown", function()
