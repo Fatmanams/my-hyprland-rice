@@ -1,6 +1,3 @@
--- keymaps.lua: custom keymaps. Currently F5 = run the current file (languages are in util/runner.lua).
-
--- F5: run the current file in a split at the bottom (see util/runner.lua).
-vim.keymap.set("n", "<F5>", function()
-  require("util.runner").run()
-end, { desc = "Run current file" })
+-- Keymaps are automatically loaded on the VeryLazy event
+-- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+-- Add any additional keymaps here
