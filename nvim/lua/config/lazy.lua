@@ -1,5 +1,3 @@
--- lazy.lua: bootstraps lazy.nvim, then loads LazyVim and the plugins/ folder.
-
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
@@ -17,8 +15,6 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-  -- No plugin here needs luarocks, so skip the hererocks setup and its health errors.
-  rocks = { enabled = false },
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },

@@ -1,12 +1,16 @@
--- transparent.lua: transparent editor background so the terminal shows through.
--- To turn it off, delete this file and restart.
-
 return {
   {
     "xiyaowong/transparent.nvim",
+    lazy = false, -- load on startup
     priority = 1000,
     config = function()
-      require("transparent").setup({})
+      require("transparent").setup({
+        -- Optional: add groups you don't want to be transparent
+        extra_groups = {},
+        exclude_groups = {},
+      })
+
+      -- Enable transparency automatically
       vim.cmd("TransparentEnable")
     end,
   },

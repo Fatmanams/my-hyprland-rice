@@ -1,4 +1,4 @@
--- Monokai Pro (Classic filter) palette, used only for syntax colors
+-- Syntax-only Monokai colors on top of tokyonight (UI stays untouched)
 local c = {
   pink = "#f92672",
   orange = "#fd971f",
@@ -10,96 +10,75 @@ local c = {
   text = "#f8f8f2",
 }
 
--- Vice City neon palette (dashboard only)
-local vice = {
-  pink = "#ff2e97",
-  cyan = "#01cdfe",
-  purple = "#b967ff",
-  yellow = "#fffb96",
-  text = "#f5e9ff",
-  dim = "#7a5c99",
-}
-
 return {
   {
-    "Shatur/neovim-ayu",
-    main = "ayu", -- fixes "Lua module not found for config"
-    lazy = false,
-    priority = 1000,
+    "folke/tokyonight.nvim",
     opts = {
-      mirage = false, -- true = Ayu Mirage variant
-      terminal = true,
-      overrides = {
+      style = "night",
+      on_highlights = function(hl, _)
         -- comments
-        Comment = { fg = c.comment, italic = true },
-        ["@comment"] = { fg = c.comment, italic = true },
+        hl.Comment = { fg = c.comment, italic = true }
+        hl["@comment"] = { fg = c.comment, italic = true }
 
-        -- keywords and operators
-        Keyword = { fg = c.pink },
-        ["@keyword"] = { fg = c.pink },
-        ["@keyword.function"] = { fg = c.pink },
-        ["@keyword.return"] = { fg = c.pink },
-        ["@operator"] = { fg = c.pink },
+        -- keywords, operators, tags
+        hl.Keyword = { fg = c.pink }
+        hl["@keyword"] = { fg = c.pink }
+        hl["@keyword.function"] = { fg = c.pink }
+        hl["@keyword.return"] = { fg = c.pink }
+        hl["@keyword.import"] = { fg = c.pink }
+        hl["@operator"] = { fg = c.pink }
+        hl["@tag"] = { fg = c.pink }
 
         -- strings
-        String = { fg = c.yellow },
-        ["@string"] = { fg = c.yellow },
+        hl.String = { fg = c.yellow }
+        hl["@string"] = { fg = c.yellow }
 
-        -- functions
-        Function = { fg = c.green },
-        ["@function"] = { fg = c.green },
-        ["@function.call"] = { fg = c.green },
-        ["@function.method"] = { fg = c.green },
+        -- functions, methods, macros
+        hl.Function = { fg = c.green }
+        hl["@function"] = { fg = c.green }
+        hl["@function.call"] = { fg = c.green }
+        hl["@function.method"] = { fg = c.green }
+        hl["@function.method.call"] = { fg = c.green }
+        hl["@function.macro"] = { fg = c.green }
+        hl["@constructor"] = { fg = c.green }
+        hl["@attribute"] = { fg = c.green }
 
         -- types
-        Type = { fg = c.blue, italic = true },
-        ["@type"] = { fg = c.blue, italic = true },
-        ["@type.builtin"] = { fg = c.blue, italic = true },
+        hl.Type = { fg = c.blue, italic = true }
+        hl["@type"] = { fg = c.blue, italic = true }
+        hl["@type.builtin"] = { fg = c.blue, italic = true }
 
         -- numbers and constants
-        Number = { fg = c.purple },
-        ["@number"] = { fg = c.purple },
-        ["@boolean"] = { fg = c.purple },
-        ["@constant"] = { fg = c.purple },
-        ["@constant.builtin"] = { fg = c.purple },
+        hl.Number = { fg = c.purple }
+        hl["@number"] = { fg = c.purple }
+        hl["@boolean"] = { fg = c.purple }
+        hl["@constant"] = { fg = c.purple }
+        hl["@constant.builtin"] = { fg = c.purple }
 
-        -- parameters and variables
-        ["@variable"] = { fg = c.text },
-        ["@variable.parameter"] = { fg = c.orange, italic = true },
+        -- variables, parameters, properties
+        hl["@variable"] = { fg = c.text }
+        hl["@variable.builtin"] = { fg = c.orange, italic = true } -- self, this
+        hl["@variable.parameter"] = { fg = c.orange, italic = true }
+        hl["@property"] = { fg = c.text }
 
-        -- make LSP semantic tokens follow the same colors
-        ["@lsp.type.function"] = { link = "@function" },
-        ["@lsp.type.method"] = { link = "@function.method" },
-        ["@lsp.type.parameter"] = { link = "@variable.parameter" },
-        ["@lsp.type.type"] = { link = "@type" },
-        ["@lsp.type.keyword"] = { link = "@keyword" },
-
-        -- Vice City dashboard (snacks.nvim)
-        SnacksDashboardHeader = { fg = vice.pink, bold = true }, -- logo (single-color version)
-        SnacksDashboardTitle = { fg = vice.cyan, bold = true },  -- section titles
-        SnacksDashboardIcon = { fg = vice.purple },              -- menu icons
-        SnacksDashboardKey = { fg = vice.yellow, bold = true },  -- g, s, x, l, q
-        SnacksDashboardDesc = { fg = vice.text },                -- "Find Text", "Quit"...
-        SnacksDashboardFile = { fg = vice.text },                -- recent file names
-        SnacksDashboardDir = { fg = vice.dim },                  -- folder paths
-        SnacksDashboardSpecial = { fg = vice.cyan },
-        SnacksDashboardFooter = { fg = vice.dim },
-
-        -- Vice City logo gradient (only used by the gradient dashboard.lua)
-        ViceLogo1 = { fg = "#ff2e97" },
-        ViceLogo2 = { fg = "#e53fb5" },
-        ViceLogo3 = { fg = "#cf51cb" },
-        ViceLogo4 = { fg = "#b967ff" },
-        ViceLogo5 = { fg = "#55b0ff" },
-        ViceLogo6 = { fg = "#01cdfe" },
-      },
+        -- LSP semantic tokens follow the same colors (clangd / rust-analyzer would override otherwise)
+        hl["@lsp.type.function"] = { link = "@function" }
+        hl["@lsp.type.method"] = { link = "@function.method" }
+        hl["@lsp.type.macro"] = { link = "@function.macro" }
+        hl["@lsp.type.parameter"] = { link = "@variable.parameter" }
+        hl["@lsp.type.variable"] = { link = "@variable" }
+        hl["@lsp.type.property"] = { link = "@property" }
+        hl["@lsp.type.type"] = { link = "@type" }
+        hl["@lsp.type.class"] = { link = "@type" }
+        hl["@lsp.type.struct"] = { link = "@type" }
+        hl["@lsp.type.enum"] = { link = "@type" }
+        hl["@lsp.type.keyword"] = { link = "@keyword" }
+      end,
     },
   },
 
   {
     "LazyVim/LazyVim",
-    opts = {
-      colorscheme = "ayu",
-    },
+    opts = { colorscheme = "tokyonight" },
   },
 }
