@@ -36,9 +36,9 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal = "ghostty"
-local fileManager = "dolphin"
+local fileManager = "thunar"
 local menu = "hyprlauncher"
-local editor = "nvim"
+
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -46,31 +46,31 @@ local editor = "nvim"
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Launched through UWSM so each app runs as a systemd unit in the session.
---
+-- Launched directly (no UWSM).
 hl.on("hyprland.start", function()
-  hl.exec_cmd("systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("uwsm app -- waybar")
-    hl.exec_cmd("uwsm app -- awww-daemon")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sleep 1 && awww img /home/fatman/Pictures/Wallpapers/wallpaperflare.com_wallpaper.jpg")
     -- hl.exec_cmd("openrgb")
-    hl.exec_cmd("systemctl --user start hyprland-session.target")
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
-end)
-
-hl.on("hyprland.shutdown", function()
-    os.execute("systemctl --user stop hyprland-session.target && sleep 0.1")
 end)
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
 
--- Environment variables now live in UWSM's env files:
---   ~/.config/uwsm/env           (XCURSOR_SIZE)
---   ~/.config/uwsm/env-hyprland  (HYPRCURSOR_SIZE)
--- UWSM sets XDG_CURRENT_DESKTOP itself.
+-- Set here with hl.env() since UWSM is not used.
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+-- These apply to everything launched from Hyprland. Re-login to apply changes.
+
+-- Default editor (git, sudoedit, yazi, etc.)
+hl.env("EDITOR", "nvim")
+hl.env("VISUAL", "nvim")
+
+-- XDG (keeps desktop portals happy)
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -265,9 +265,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
--- Log out: uwsm stop only works inside a UWSM session.
--- Outside one, use: hyprctl dispatch exit
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop"))
+-- Log out of Hyprland (no UWSM, so use hyprctl)
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
@@ -415,5 +414,3 @@ local function compact_workspaces()
 end
 
 hl.on("workspace.removed", compact_workspaces)
-
--- Session handling (dbus env sync, session target start/stop) is now done by UWSM.
