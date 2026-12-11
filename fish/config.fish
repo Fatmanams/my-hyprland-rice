@@ -1,6 +1,6 @@
 set -g fish_greeting
 if status is-interactive
-    fastfetch
+    #fastfetch
     # Commands to run in interactive sessions can go here
 
 end
