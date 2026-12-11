@@ -1,7 +1,4 @@
 {
-//-*- mode: jsonc -*-
-   "spacing": 4,
-
     "modules-left": [
         "custom/arch",
         "ext/workspaces",
@@ -9,7 +6,6 @@
         "mpris"
     ],
     "modules-center": [],
-
     "modules-right": [
         "custom/cpucat",
         "custom/sep",
@@ -25,7 +21,6 @@
         "custom/sep",
         "tray"
     ],
-
     "ext/workspaces": {
         "disable-scroll": true,
         "all-outputs": true,
@@ -35,58 +30,47 @@
             "*": 9
         }
     },
-
     "custom/arch": {
         "format": " /fatman",
         "tooltip": false
     },
-
     "custom/cpucat": {
         "exec": "~/.config/waybar/scripts/catloop.sh"
     },
-
     "ext/window": {
         "max-length": 40,
         "seperate-outputs": false
     },
-
     "mpris": {
         "format": " {artist} - {title}",
         "format-paused": "󰐊 {artist} - {title}",
         "max-length": 45,
         "tooltip": true,
-        "player": "spotify"
+        "player": "drift"
     },
-
     "wireplumber": {
         "format": "Vol: {volume}%",
         "format-muted": "Muted",
         "on-click": "pavucontrol"
     },
-
     "tray": {
         "spacing": 10
     },
-
     "clock": {
         "format-alt": "{:%Y-%m-%d}"
     },
-
     "cpu": {
         "format": "CPU: {usage}%",
         "tooltip": false
     },
-
     "memory": {
-        "format": "Ram: {used}GiB"
+        "format": "Ram: {used:.2f}GiB"
     },
-
     "disk": {
         "interval": 1,
         "path": "/",
         "format": "Disk: {free}"
     },
-
     "battery": {
         "states": {
             "good": 95,
@@ -97,17 +81,20 @@
         "format-plugged": "{capacity}% ",
         "format-alt": "Bat {capacity}%",
         "format-time": "{H}:{M}",
-        "format-icons": ["", "", "", "", ""]
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ]
     },
-
     "network": {
         "format": "Connected",
         "format-disconnected": "Disconnected ⚠"
     },
-
     "custom/sep": {
         "format": "|",
         "interval": "once"
     }
 }
-```
