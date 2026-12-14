@@ -1,7 +1,9 @@
 # ~/.config/yazi/keymap.toml
-# Yazi's default vim-style keys are kept. Add overrides here when you want them, e.g.:
-#
-# [mgr]
-# prepend_keymap = [
-#   { on = "<C-s>", run = 'shell "$SHELL" --block', desc = "Open a shell here" },
-# ]
+# Yazi's default vim-style keys are kept. Press ~ inside Yazi to list every binding.
+
+[mgr]
+prepend_keymap = [
+    # Alt+S: drop into your shell in the current folder; exit returns to Yazi.
+    # (Not Ctrl+S, which Yazi uses to cancel a search.)
+    { on = "<A-s>", run = 'shell "$SHELL" --block', desc = "Open a shell here" },
+]

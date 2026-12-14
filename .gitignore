@@ -1,1 +1,10 @@
 /everything-claude-code/
+
+# machine-generated or machine-specific state (can hold exported secrets)
+fish/fish_variables
+fish/conf.d/local.fish
+
+# backups
+*.bak
+*.pre-*
+*~
