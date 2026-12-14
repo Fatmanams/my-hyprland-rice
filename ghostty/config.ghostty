@@ -1,6 +1,46 @@
-#fonts here
-font-family = JetBrains Mono
-#=================================================================
-#themes here
+# ~/.config/ghostty/config.ghostty
+# Single Ghostty config. Delete the old ~/.config/ghostty/config so the two
+# files stop disagreeing. Reload with ctrl+shift+, or restart Ghostty.
+
+# --- Font ---
+# Check the exact name with: ghostty +list-fonts | grep -i jetbrains
+font-family = JetBrainsMono Nerd Font
+
+# --- Theme (matches Waybar and Yazi, which use Tokyo Night) ---
 theme = TokyoNight Night
-#=================================================================
+
+# --- Window ---
+background-opacity = 0.75
+window-padding-x = 10
+window-padding-y = 10
+confirm-close-surface = false
+
+# --- Shell ---
+# Not needed if fish is already your login shell (chsh -s $(which fish))
+command = fish
+
+# --- Alternative: Alabaster Dark (the old kitty colors) ---
+# To use it, comment out the theme line above and uncomment this block.
+# foreground = #cecece
+# background = #0D111A
+# selection-foreground = #cecece
+# selection-background = #293334
+# cursor-color = #cd974b
+# cursor-text = #000000
+# split-divider-color = #323738
+# palette = 0=#000000
+# palette = 8=#777777
+# palette = 1=#e25d56
+# palette = 9=#f36868
+# palette = 2=#73ca50
+# palette = 10=#88db3f
+# palette = 3=#e9bf57
+# palette = 11=#f0bf7a
+# palette = 4=#4a88e4
+# palette = 12=#6f8fdb
+# palette = 5=#915caf
+# palette = 13=#e987e9
+# palette = 6=#23acdd
+# palette = 14=#4ac9e2
+# palette = 7=#cecece
+# palette = 15=#ffffff

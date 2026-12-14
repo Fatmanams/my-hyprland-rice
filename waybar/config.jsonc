@@ -17,6 +17,10 @@
         "custom/sep",
         "disk",
         "custom/sep",
+        "battery",
+        "custom/sep",
+        "network",
+        "custom/sep",
         "clock",
         "custom/sep",
         "tray"
@@ -35,11 +39,8 @@
         "tooltip": false
     },
     "custom/cpucat": {
-        "exec": "~/.config/waybar/scripts/catloop.sh"
-    },
-    "ext/window": {
-        "max-length": 40,
-        "seperate-outputs": false
+        "exec": "~/.config/waybar/scripts/catloop.sh",
+        "tooltip": false
     },
     "mpris": {
         "format": " {artist} - {title}",
@@ -67,7 +68,7 @@
         "format": "Ram: {used:.2f}GiB"
     },
     "disk": {
-        "interval": 1,
+        "interval": 30,
         "path": "/",
         "format": "Disk: {free}"
     },
