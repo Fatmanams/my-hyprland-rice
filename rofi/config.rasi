@@ -1,17 +1,38 @@
+/* ~/.config/rofi/config.rasi
+ *
+ * Standalone theme. The old @theme import of android_notification.rasi is
+ * gone, so the values below are what rofi actually uses. To recolor, edit
+ * only the palette block.
+ *
+ * Launch:   rofi -show drun
+ * Validate: rofi -rasi-validate ~/.config/rofi/config.rasi
+ */
+
 configuration {
-    modes: "run";
+    modes: "drun,run";
+    matching: "fuzzy";
     sorting-method: "normal";
     show-icons: true;
-    matching: "regex";
-    drun-match-fields: "name";
-    display-run: "menu:";
-    display-drun: "Launch:";
+    drun-match-fields: "name,generic,keywords";
+    display-drun: "Launch";
+    display-run: "Run";
 }
 
+/* ---------- Palette ---------- */
 * {
-    font: "JetBrains Mono 11";
+    bg:        #0D0B0A;
+    bg-alt:    #14110E;
+    bg-urgent: #2E2A27;
+    fg:        #B0B0B2;   /* prompt, typed text, selected row */
+    fg-dim:    #8E8E90;   /* normal rows, about 6:1 on bg */
+    fg-muted:  #6C6C6D;   /* placeholder only */
+}
+
+/* ---------- Base ---------- */
+* {
+    font: "JetBrainsMono Nerd Font 11";
     background-color: transparent;
-    text-color: #6C6C6D;
+    text-color: @fg-dim;
 
     margin: 0px;
     padding: 0px;
@@ -20,112 +41,99 @@ configuration {
 
 window {
     location: center;
-    width: 500;
-    y-offset: -20;
+    anchor: center;
+    width: 500px;
+    y-offset: -20px;
 
-    border-radius: 12px;
     border: 0px;
-
-    background-color: #0D0B0A;
+    border-radius: 12px;
+    background-color: @bg;
 }
 
 mainbox {
     padding: 8px;
-    background-color: #0D0B0A;
+    spacing: 8px;
+    children: [ inputbar, message, listview ];
+    background-color: @bg;
 }
 
+/* ---------- Input ---------- */
 inputbar {
-    background-color: #14110E;
-    border-radius: 6px;
-    border: 0px;
-
     padding: 8px 12px;
     spacing: 8px;
+    border-radius: 6px;
+    background-color: @bg-alt;
+    children: [ prompt, entry ];
 }
 
 prompt {
-    text-color: #B0B0B2;
-    background-color: transparent;
+    text-color: @fg;
 }
 
 entry {
-    text-color: #6C6C6D;
+    text-color: @fg;
     placeholder: "search";
-    placeholder-color: #6C6C6D;
-    background-color: transparent;
+    placeholder-color: @fg-muted;
 }
 
+/* ---------- List ---------- */
 listview {
-    background-color: #0D0B0A;
-    margin: 8px 0 0;
-
     columns: 1;
     lines: 6;
     fixed-height: false;
+    scrollbar: false;
+    background-color: @bg;
 }
 
-/* ===== Elements ===== */
 element {
     padding: 8px 10px;
-    spacing: 6px;
+    spacing: 8px;
     border-radius: 6px;
 }
 
-element normal.normal {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active {
+    background-color: transparent;
+    text-color: @fg-dim;
 }
 
-element alternate.normal {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
-}
-
-element normal.urgent {
-    background-color: #2E2A27;
-    text-color: #B0B0B2;
-}
-
-element normal.active {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-urgent;
+    text-color: @fg;
 }
 
 element selected.normal,
 element selected.active {
-    background-color: #14110E;
-    text-color: #B0B0B2;
+    background-color: @bg-alt;
+    text-color: @fg;
 }
 
 element selected.urgent {
-    background-color: #2E2A27;
-    text-color: #B0B0B2;
+    background-color: @bg-urgent;
+    text-color: @fg;
 }
 
 element-icon {
-    size: 1em;
+    size: 1.2em;
     vertical-align: 0.5;
-    background-color: transparent;
 }
 
 element-text {
     text-color: inherit;
-    background-color: transparent;
+    vertical-align: 0.5;
 }
 
+/* ---------- Messages ---------- */
 message {
-    margin: 8px 0 0;
     border-radius: 8px;
-    border: 0px;
-
-    background-color: #0D0B0A;
+    background-color: @bg;
 }
 
 textbox {
     padding: 8px 16px;
-    background-color: #0D0B0A;
+    text-color: @fg-dim;
+    background-color: @bg;
 }
-
-//@theme "/usr/share/rofi/themes/android_notification.rasi"
-
-@theme "/usr/share/rofi/themes/android_notification.rasi"

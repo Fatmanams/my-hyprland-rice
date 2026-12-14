@@ -48,10 +48,16 @@ local menu = "hyprlauncher"
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
 -- Launched directly (no UWSM).
 hl.on("hyprland.start", function()
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- Export the session env to D-Bus/systemd first, then start the polkit agent.
+    -- One shell command, so the agent can never start before the env is exported.
+    hl.exec_cmd(
+        "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland && systemctl --user start hyprpolkitagent"
+    )
     hl.exec_cmd("waybar")
+    -- awww-daemon restores the last wallpaper by itself; randwall.sh --if-unset only
+    -- picks a random one from ~/.config/wallpaper on the very first run.
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("sleep 1 && awww img /home/fatman/Pictures/Wallpapers/wallpaperflare.com_wallpaper.jpg")
+    hl.exec_cmd("bash ~/.config/hypr/randwall.sh --if-unset")
     -- hl.exec_cmd("openrgb")
 end)
 
@@ -68,9 +74,13 @@ hl.env("EDITOR", "nvim")
 hl.env("VISUAL", "nvim")
 
 -- XDG (keeps desktop portals happy)
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland", true)
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+-- Cursor size (UWSM used to provide these)
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -87,6 +97,7 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 -- })
 
 -- hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
+-- Only takes effect if ecosystem.enforce_permissions is enabled (see above)
 hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 -- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
@@ -265,8 +276,8 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
--- Log out of Hyprland (no UWSM, so use hyprctl)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+-- Log out of Hyprland (no UWSM). Uses the Lua dispatcher directly.
+hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
@@ -303,9 +314,12 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("ALT + bracketright", hl.dsp.exec_cmd("pamixer -i 5"))
-hl.bind("ALT + bracketleft", hl.dsp.exec_cmd("pamixer -d 5"))
+hl.bind("ALT + bracketright", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"))
+hl.bind("ALT + bracketleft", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"))
 hl.bind("ALT + Space", hl.dsp.exec_cmd("fuzzel"))
+-- rofi on its own key; yazi in a terminal (SUPER + E still opens the file manager)
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(terminal .. " -e yazi"))
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
@@ -327,7 +341,7 @@ hl.bind(
     )
 )
 -- wallpaper awwwwwww
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/randwall.sh"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("bash ~/.config/hypr/randwall.sh"))
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
