@@ -47,14 +47,19 @@ If updating from an older version, note these breaking changes:
 - **Waybar**: Battery and Network modules are now enabled by default. If you previously disabled them, re-add `"battery"` and `"network"` to `modules-right` in `waybar/config.jsonc`.
 - **Wallpapers**: Now requires `awww` package (`awww-daemon` restores last wallpaper on login). Ensure `awww` is installed.
 - **Hyprland**: `hyprland.lua` now exports `XDG_CURRENT_DESKTOP` to D-Bus/systemd for polkit agent. Volume keys use `wpctl` (WirePlumber) instead of `pamixer`. Logout uses Lua dispatcher `hl.dsp.exit()`.
+- **File manager**: `yazi` is now the default file manager (replaces `thunar`). Opens in Ghostty via `SUPER+E` and as scratchpad via `SUPER+SHIFT+E`.
+- **Shell prompt**: `starship` is now initialized in fish for a modern prompt.
+- **Yazi**: Shows hidden files by default (`show_hidden = true`). Toggle with `.` in yazi.
+- **Window transparency**: Active window opacity 0.92, inactive 0.88 (was 1.0/0.9). Adjust in `hypr/hyprland.lua` if needed.
+- **Keyboard**: Arabic layout added (`us,ara` with `Alt+Shift` toggle).
 
 ## Packages
 
 | For | You need |
 |---|---|
-| Session | `hyprland` (with Lua config support), `waybar`, `awww`, `hyprpolkitagent`, `dbus`, `ghostty` 1.2.3+, `fish` |
+| Session | `hyprland` (with Lua config support), `waybar`, `awww`, `hyprpolkitagent`, `dbus`, `ghostty` 1.2.3+, `fish`, `starship` |
 | Launchers | `hyprlauncher` (`SUPER+R`), `fuzzel` (`ALT+Space`), `rofi` (`SUPER+D`); use whichever you like |
-| Apps | `thunar`, `yazi`, `pavucontrol` (Waybar volume click), `neovim` (LazyVim needs 0.11.2+) |
+| Apps | `yazi`, `pavucontrol` (Waybar volume click), `neovim` (LazyVim needs 0.11.2+) |
 | Audio and media | `wireplumber` (`wpctl`), `playerctl` |
 | Screenshots | `grim`, `slurp`, `satty`, `wl-clipboard` |
 | Fonts | JetBrainsMono Nerd Font (terminal, rofi), Iosevka Nerd Font (Waybar), Waycat and Skulltype (included) |
@@ -66,7 +71,7 @@ If updating from an older version, note these breaking changes:
 | Keys | Action |
 |---|---|
 | `SUPER+Q` / `C` / `M` | Terminal / close window / log out |
-| `SUPER+E` / `SHIFT+E` | Thunar / Yazi in a terminal |
+| `SUPER+E` / `SHIFT+E` | Yazi in terminal (file manager) / Yazi scratchpad |
 | `SUPER+R` / `D`, `ALT+Space` | hyprlauncher / rofi, fuzzel |
 | `SUPER+V` / `P` / `J` | Toggle floating / pseudo-tile / toggle split |
 | `SUPER+arrows` | Move focus |

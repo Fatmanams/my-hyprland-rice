@@ -15,3 +15,8 @@ end
 # Machine-specific settings and anything secret (for example MYSQL_URL for
 # nvim's Dadbod) go in ~/.config/fish/conf.d/local.fish. Fish loads conf.d
 # automatically and .gitignore keeps that file out of the repo.
+
+# Starship prompt
+if status is-interactive
+    starship init fish | source
+end
