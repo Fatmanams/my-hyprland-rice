@@ -4,8 +4,8 @@ set -euo pipefail
 CPU_USAGE=0.0
 SLEEP_AFTER=4
 
-AWAKE_FRAMES=($(eval echo {A..E}))
-SLEEP_FRAMES=($(eval echo {G..N}))
+AWAKE_FRAMES=({A..E})
+SLEEP_FRAMES=({G..N})
 
 COUNT=0
 
@@ -24,11 +24,11 @@ read_cpu() {
   }' /proc/stat
 }
 
-read prev_active prev_total < <(read_cpu)
+read -r prev_active prev_total < <(read_cpu)
 
 while true; do
 
-  read active total < <(read_cpu)
+  read -r active total < <(read_cpu)
 
   delta_active=$((active - prev_active))
   delta_total=$((total - prev_total))
@@ -43,15 +43,15 @@ while true; do
 
   CPU_USAGE=$utilization
 
+  # Frame delay: slower when idle, faster under load (never below 0.05 s)
   SPEED=$(awk -v u="$CPU_USAGE" 'BEGIN {
-    printf "%.2f", 0.22 - (u * 0.10)
+    s = 0.22 - (u * 0.10)
+    if (s < 0.05) s = 0.05
+    printf "%.2f", s
   }')
 
-  if (($(echo "$SPEED < 0.05" | bc -l))); then
-    SPEED=0.05
-  fi
-
-  if (($(echo "$CPU_USAGE < 0.02" | bc -l))); then
+  # Count consecutive idle cycles (CPU below 2%); no bc needed
+  if awk -v u="$CPU_USAGE" 'BEGIN { exit !(u < 0.02) }'; then
     COUNT=$((COUNT + 1))
   else
     COUNT=0
