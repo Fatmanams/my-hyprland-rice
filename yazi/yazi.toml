@@ -5,7 +5,7 @@
 ratio          = [1, 4, 3]
 sort_by        = "natural"
 sort_dir_first = true
-show_hidden    = false   # toggle inside Yazi with "."
+show_hidden    = true    # toggle inside Yazi with "."
 show_symlink   = true
 # linemode     = "size"  # uncomment to show file sizes next to names
 
