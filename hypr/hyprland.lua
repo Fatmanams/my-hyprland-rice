@@ -37,7 +37,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal = "ghostty"
 local fileManager = terminal .. " -e yazi"
-local menu = "hyprlauncher"
+local menu = "rofi -show drun"
 
 -------------------
 ---- AUTOSTART ----
@@ -317,7 +317,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("ALT + bracketright", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"))
 hl.bind("ALT + bracketleft", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"))
-hl.bind("ALT + Space", hl.dsp.exec_cmd("fuzzel"))
+hl.bind("ALT + Space", hl.dsp.exec_cmd("rofi -show drun"))
 -- rofi on its own key
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
 -- Requires playerctl
