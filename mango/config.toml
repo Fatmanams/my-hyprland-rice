@@ -1,0 +1,382 @@
+# MangoWM Configuration - Mapped from Hyprland Config
+# Generated from Hyprland rice analysis
+#
+# This configuration maps Hyprland features to MangoWM equivalents.
+# Many Hyprland-specific features (blur, shadows, dwindle layout, custom beziers)
+# have no direct MangoWM equivalent and are noted in comments.
+
+[vars]
+# Reusable variables for cleaner configuration
+MOD = "SUPER"
+ALT = "ALT"
+CTRL = "CTRL"
+SHIFT = "SHIFT"
+TERMINAL = "ghostty"
+FILE_MANAGER = "ghostty -e yazi"
+APP_LAUNCHER = "rofi -show drun"
+WALLPAPER_SCRIPT = "bash ~/.config/hypr/randwall.sh"
+VOLUME_UP = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+VOLUME_DOWN = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"
+VOLUME_MUTE = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+SCREENSHOT_AREA = "grim -g \"$(slurp)\""
+SCREENSHOT_COPY = "grim -g \"$(slurp)\" - | wl-copy"
+SCREENSHOT_SAVE = "grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d-%H%M%S).png"
+SCREENSHOT_SATTY = "grim -g \"$(slurp)\" -t ppm - | satty --filename -"
+SCREENSHOT_SATTY_SAVE = "grim -g \"$(slurp)\" -t ppm - | satty --filename - --output-filename ~/Pictures/Screenshots/satty-%Y%m%d-%H%M%S.png --copy-command wl-copy"
+
+[global]
+# Monitor settings (mapped from monitor section)
+# MangoWM handles monitors via [[rule.monitor_rule]] below
+
+# General behavior
+gaps_in = 4
+gaps_out = 6
+border_size = 1
+resize_on_border = false
+allow_tearing = false
+layout = "tile"  # MangoWM default; "dwindle" not directly supported
+
+# Colors (active/inactive borders)
+# MangoWM uses border colors in rgba format
+active_border_color = "rgba(89b4faff)"
+inactive_border_color = "rgba(595959aa)"
+
+# Window behavior
+focus_follows_mouse = true
+mouse_focus_warp = false
+
+# Opacity
+active_opacity = 0.92
+inactive_opacity = 0.88
+
+# Rounding
+rounding = 0
+rounding_power = 1.0
+
+# Misc
+disable_mangowm_logo = false  # closest to disable_hyprland_logo
+force_default_wallpaper = false  # -1 in Hyprland means disabled
+
+[env]
+EDITOR = "nvim"
+VISUAL = "nvim"
+XDG_CURRENT_DESKTOP = "Hyprland"  # Keep for compatibility
+XDG_SESSION_TYPE = "wayland"
+XDG_SESSION_DESKTOP = "Hyprland"
+XCURSOR_SIZE = "24"
+HYPRCURSOR_SIZE = "24"
+# Hyprland-specific env vars (for portal, polkit)
+WAYLAND_DISPLAY = ""  # Set at runtime
+# Note: dbus-update-activation-environment and systemctl --user start hyprpolkitagent
+# are autostart commands, not env vars. See [autostart] section below.
+
+[autostart]
+# MangoWM doesn't have native autostart; use external mechanism or shell profile
+# These are the Hyprland autostart commands for reference:
+# dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland && systemctl --user start hyprpolkitagent
+# waybar
+# aww-daemon
+# bash ~/.config/hypr/randwall.sh --if-unset
+# Suggestion: Add these to your shell profile (~/.zprofile, ~/.profile) or use a WM-agnostic autostart tool
+
+[input]
+kb_layout = "us,ara"
+kb_variant = ""
+kb_model = ""
+kb_options = "grp:alt_shift_toggle"
+kb_rules = ""
+follow_mouse = 1
+sensitivity = 0
+natural_scroll = false
+
+# Touchpad gestures mapped to [gesturebind.default] below
+
+[gesturebind.default]
+# 3-finger horizontal swipe -> workspace switch
+# MangoWM gesture format: fingers:direction = "action"
+# Note: MangoWM gesture support may differ; this is best-effort mapping
+"3:horizontal" = "workspace_next"  # or "workspace_prev" depending on direction detection
+
+[bind.default]
+# Format: mod+key = "function,args"
+# Modifiers: SUPER, ALT, CTRL, SHIFT
+
+# Terminal
+"$MOD+Q" = "spawn,$TERMINAL"
+
+# Close window
+"$MOD+C" = "close_window"
+
+# Exit MangoWM
+"$MOD+M" = "exit"
+
+# File manager (yazi in ghostty)
+"$MOD+E" = "spawn,$FILE_MANAGER"
+
+# Toggle float
+"$MOD+V" = "toggle_floating"
+
+# App launcher (rofi)
+"$MOD+R" = "spawn,$APP_LAUNCHER"
+"$ALT+Space" = "spawn,$APP_LAUNCHER"
+"$MOD+D" = "spawn,$APP_LAUNCHER"
+
+# Pseudo-tile (dwindle-specific, no direct equivalent)
+# "$MOD+P" = "window.pseudo"  # No MangoWM equivalent; commented
+
+# Toggle split (dwindle-specific)
+"$MOD+J" = "toggle_split"
+
+# Focus directions
+"$MOD+left" = "focus_left"
+"$MOD+right" = "focus_right"
+"$MOD+up" = "focus_up"
+"$MOD+down" = "focus_down"
+
+# Workspace focus (1-10)
+"$MOD+1" = "focus_workspace,1"
+"$MOD+2" = "focus_workspace,2"
+"$MOD+3" = "focus_workspace,3"
+"$MOD+4" = "focus_workspace,4"
+"$MOD+5" = "focus_workspace,5"
+"$MOD+6" = "focus_workspace,6"
+"$MOD+7" = "focus_workspace,7"
+"$MOD+8" = "focus_workspace,8"
+"$MOD+9" = "focus_workspace,9"
+"$MOD+0" = "focus_workspace,10"
+
+# Move window to workspace (1-10)
+"$MOD+$SHIFT+1" = "move_workspace,1"
+"$MOD+$SHIFT+2" = "move_workspace,2"
+"$MOD+$SHIFT+3" = "move_workspace,3"
+"$MOD+$SHIFT+4" = "move_workspace,4"
+"$MOD+$SHIFT+5" = "move_workspace,5"
+"$MOD+$SHIFT+6" = "move_workspace,6"
+"$MOD+$SHIFT+7" = "move_workspace,7"
+"$MOD+$SHIFT+8" = "move_workspace,8"
+"$MOD+$SHIFT+9" = "move_workspace,9"
+"$MOD+$SHIFT+0" = "move_workspace,10"
+
+# Volume controls (media keys)
+"XF86AudioRaiseVolume" = "spawn,$VOLUME_UP"
+"XF86AudioLowerVolume" = "spawn,$VOLUME_DOWN"
+"XF86AudioMute" = "spawn,$VOLUME_MUTE"
+
+# Alternative volume keys (ALT+[ ])
+"$ALT+bracketright" = "spawn,$VOLUME_UP"
+"$ALT+bracketleft" = "spawn,$VOLUME_DOWN"
+
+# Special workspace "magic"
+"$MOD+S" = "toggle_special_workspace,magic"
+"$MOD+$SHIFT+S" = "move_special_workspace,magic"
+
+# Mouse bindings (MangoWM handles mouse separately, not in [bind.default])
+# "$MOD+mouse_down" = "focus_workspace,e+1"  # Next workspace
+# "$MOD+mouse_up" = "focus_workspace,e-1"    # Previous workspace
+# "$MOD+mouse:272" = "drag_window"           # Left click drag
+# "$MOD+mouse:273" = "resize_window"         # Right click resize
+
+# Media keys (playerctl)
+"XF86AudioNext" = "spawn,playerctl next"
+"XF86AudioPause" = "spawn,playerctl play-pause"
+"XF86AudioPlay" = "spawn,playerctl play-pause"
+"XF86AudioPrev" = "spawn,playerctl previous"
+
+# Screenshot bindings
+"$ALT+Z" = "spawn,$SCREENSHOT_SATTY"
+"Print" = "spawn,$SCREENSHOT_COPY"
+"$SHIFT+Print" = "spawn,$SCREENSHOT_SAVE"
+"$CTRL+Print" = "spawn,$SCREENSHOT_SATTY_SAVE"
+
+# Random wallpaper
+"$MOD+$SHIFT+W" = "spawn,$WALLPAPER_SCRIPT"
+
+# =============================================================================
+# Key Modes for Resize and Move (MangoWM-specific optimization)
+# These replace the need for separate mouse bindings and provide keyboard-driven
+# resize/move functionality similar to Hyprland's dwindle layout controls
+# =============================================================================
+
+[key_mode.resize]
+# Enter with: $MOD+R (or bind a key to "enter_mode,resize")
+# Exit with: Escape or Enter
+# Navigation: arrow keys or hjkl
+# Resize step: 20 pixels (configurable via resize_step in [global])
+left = "resize_left,20"
+right = "resize_right,20"
+up = "resize_up,20"
+down = "resize_down,20"
+h = "resize_left,20"
+l = "resize_right,20"
+k = "resize_up,20"
+j = "resize_down,20"
+Escape = "exit_mode"
+Enter = "exit_mode"
+
+[key_mode.move]
+# Enter with: $MOD+M (or bind a key to "enter_mode,move")
+# Exit with: Escape or Enter
+# Navigation: arrow keys or hjkl
+# Move step: 20 pixels
+left = "move_left,20"
+right = "move_right,20"
+up = "move_up,20"
+down = "move_down,20"
+h = "move_left,20"
+l = "move_right,20"
+k = "move_up,20"
+j = "move_down,20"
+Escape = "exit_mode"
+Enter = "exit_mode"
+
+# Bind keys to enter resize/move modes
+# Add these to [bind.default] if desired:
+# "$MOD+R" = "enter_mode,resize"   # Conflicts with rofi; use different key
+# "$MOD+M" = "enter_mode,move"     # Conflicts with exit; use different key
+# Suggested: "$MOD+$ALT+R" = "enter_mode,resize"
+#            "$MOD+$ALT+M" = "enter_mode,move"
+
+# =============================================================================
+# Window Rules - mapped to [[rule.window_rule]]
+# MangoWM window rules match on class/title and apply properties
+# =============================================================================
+
+[[rule.window_rule]]
+# suppress-maximize-events: suppress maximize event for all windows
+# MangoWM: no direct equivalent for "suppress_event"; window rules match on class/title
+# This rule suppresses maximize events globally - not directly mappable
+# class = ".*"
+# suppress_maximize = true  # Not a MangoWM option
+
+[[rule.window_rule]]
+# fix-xwayland-drags: no_focus for xwayland float windows
+match_class = "^$"
+match_title = "^$"
+xwayland = true
+floating = true
+focus = false  # no_focus = true in Hyprland
+
+[[rule.window_rule]]
+# move-hyprland-run: float hyprland-run at position, move to monitor_h-120
+match_class = "hyprland-run"
+floating = true
+position = "20,monitor_h-120"  # Approximate; MangoWM position syntax may differ
+
+# Additional useful window rules (mapped from common Hyprland patterns)
+[[rule.window_rule]]
+# Float dialogs and popups
+match_class = ".*"
+match_title = ".*(dialog|popup|preferences|settings|about).*"
+floating = true
+
+[[rule.window_rule]]
+# Float file pickers
+match_class = ".*(filechooser|filepicker|save|open).*"
+floating = true
+
+[[rule.window_rule]]
+# Float authentication prompts
+match_class = ".*(polkit|authentication|pinentry).*"
+floating = true
+
+[[rule.window_rule]]
+# Float calculator, calendar, etc.
+match_class = ".*(calculator|calendar|clock|timer).*"
+floating = true
+
+# =============================================================================
+# Layer Rules - MangoWM uses [[rule.layer_rule]]
+# Empty in Hyprland config; add as needed for Waybar, etc.
+# =============================================================================
+
+# [[rule.layer_rule]]
+# namespace = "waybar"
+# layer = "top"
+# anchor = "top"
+
+# =============================================================================
+# Tag Rules (workspace rules) - MangoWM uses [[rule.tag_rule]] (tags = workspaces)
+# Empty in Hyprland config; add as needed for workspace-specific settings
+# =============================================================================
+
+# [[rule.tag_rule]]
+# tag = "1"
+# layout = "tile"
+# gaps_in = 4
+# gaps_out = 6
+
+# =============================================================================
+# Device Rules - Empty in Hyprland config
+# =============================================================================
+
+# [[rule.device_rule]]
+# match_name = ".*"
+# sensitivity = 0
+# accel_profile = "flat"
+
+# =============================================================================
+# Monitor Rules - MangoWM uses [[rule.monitor_rule]]
+# =============================================================================
+
+[[rule.monitor_rule]]
+# Monitor configuration
+# Hyprland: HDMI-A-1, 1920x1080@144hz, position auto, scale 1, bitdepth 10, cm srgb
+name = "HDMI-A-1"
+mode = "1920x1080@144hz"
+position = "auto"
+scale = 1
+# bitdepth, cm, supports_hdr not directly configurable in MangoWM
+
+# =============================================================================
+# Animation Settings (best-effort mapping)
+# MangoWM animation_* settings control window animations
+# Hyprland has extensive bezier curves; MangoWM has simpler animation control
+# =============================================================================
+
+# Window open/close animations
+animation_open = "popin"
+animation_close = "popout"
+animation_speed = 4  # Rough mapping from Hyprland speed 4
+
+# Workspace switch animation
+animation_workspace = "slidefade"
+animation_workspace_speed = 5
+
+# Special workspace animation
+animation_special_workspace = "slidefadevert"
+animation_special_workspace_speed = 3
+
+# Layer animations
+animation_layer = "fade"
+animation_layer_speed = 3
+
+# Fade animations
+animation_fade = "fade"
+animation_fade_speed = 4
+
+# Note: Bezier curves - MangoWM may not support custom beziers
+# Hyprland curves defined: smooth, quick, overshot, linearish, easeOutQuint
+# MangoWM uses preset animation types (popin, popout, slidefade, fade, etc.)
+
+# =============================================================================
+# Notes on Unmapped Hyprland Features
+# =============================================================================
+# Many Hyprland-specific features have no direct MangoWM equivalent:
+#
+# - Blur/vibrancy (requires compositor support like picom or wlroots features)
+# - Shadows (requires compositor)
+# - Dwindle layout specifics (preserve_split, master, fullscreen_on_one_column)
+# - Custom bezier curves (MangoWM uses preset animation types)
+# - Window rules with suppress_event
+# - Event hooks (workspace.removed: compact_workspaces)
+# - Functions (compact_workspaces)
+# - XWayland-specific drag fixes (partially handled by window rule above)
+# - Hyprland-specific env vars and autostart commands (see [autostart] section)
+# - monitor bitdepth, color management, HDR settings
+# - input: touchpad gestures beyond 3-finger swipe
+# - cursor themes beyond size
+# - decoration: shadow, blur, rounding per-window
+#
+# Recommendation: Use a Wayland compositor that supports these features
+# (e.g., Hyprland itself, or sway with wlroots features) alongside MangoWM
+# or accept reduced visual features.
