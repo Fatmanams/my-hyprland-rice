@@ -37,6 +37,33 @@ Each folder links to `~/.config/<name>`:
 
 The configs use full `~/.config/...` paths. The links must use these names.
 
+## Key bindings
+
+Main shortcuts for Hyprland, from `hypr/hyprland.lua`. `SUPER` is the Windows
+key on most keyboards.
+
+| Keys | Action |
+| --- | --- |
+| `SUPER + Q` | Open the terminal (Ghostty) |
+| `SUPER + E` | Open the file manager (Yazi in Ghostty) |
+| `SUPER + R`, `SUPER + D`, or `ALT + Space` | Open the app launcher (Rofi) |
+| `SUPER + C` | Close the window |
+| `SUPER + M` | Exit Hyprland |
+| `SUPER + V` | Toggle floating |
+| `SUPER + P` | Toggle pseudo-tile (dwindle layout) |
+| `SUPER + J` | Toggle split direction (dwindle layout) |
+| `SUPER + arrow keys` | Move focus |
+| `SUPER + 1` to `SUPER + 0` | Switch to workspace 1 to 10 |
+| `SUPER + SHIFT + 1` to `SUPER + SHIFT + 0` | Move the window to workspace 1 to 10 |
+| `SUPER + S` | Toggle the special workspace "magic" |
+| `SUPER + SHIFT + S` | Move the window to the special workspace |
+| `SUPER + SHIFT + W` | Set a random wallpaper |
+| `SUPER + scroll` | Switch workspace |
+| `SUPER + left drag` / `SUPER + right drag` | Move / resize the window |
+
+Screenshots: `Print` copies a region to the clipboard, `SHIFT + Print` saves
+it, `CTRL + Print` saves and copies it, and `ALT + Z` opens it in Satty.
+
 ## Programs needed
 
 ### Desktop
