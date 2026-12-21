@@ -237,14 +237,8 @@ xkb_rules_options = "grp:alt_shift_toggle"
 # Window rules
 # =============================================================================
 
-# Fix dragging issues with XWayland windows (Hyprland fix-xwayland-drags).
-# MangoWM has no xwayland match, so this matches empty app_id and title.
-# is_open_silent is the closest to the Hyprland no_focus option.
-[[rule.window_rule]]
-app_id = "^$"
-title = "^$"
-is_floating = 1
-is_open_silent = 1
+# The Hyprland fix-xwayland-drags rule is not mapped. MangoWM has no xwayland
+# match, and a rule on an empty app_id and title can float normal windows.
 
 # Hyprland-run window. Hyprland matches the class, MangoWM matches app_id.
 # MangoWM places floating windows by offset from the center, so the Hyprland
@@ -284,6 +278,7 @@ refresh = 144
 # - Hyprland workspace rules (smart gaps, no-gaps rules)
 # - the suppress-maximize window rule (MangoWM ignores maximize requests by
 #   default, via ignore_maximize = 1)
+# - the fix-xwayland-drags rule (MangoWM has no XWayland-only match)
 # - XWayland-only window matching
 # - the workspace.removed event and compact_workspaces function
 # - Hyprland monitor bitdepth and color management (cm)
