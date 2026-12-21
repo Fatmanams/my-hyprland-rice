@@ -4,6 +4,23 @@
 fish/fish_variables
 fish/conf.d/local.fish
 
+# app-profile dumps (desktop app data copied by mistake)
+Bitwarden/
+*/Cache/
+*/Code Cache/
+*/GPUCache/
+*/Local Storage/
+*/Session Storage/
+*/Partitions/
+*/Crashpad/
+*/DawnGraphiteCache/
+*/DawnWebGPUCache/
+*/blob_storage/
+Local State
+Network Persistent State
+Cookies
+Cookies-journal
+
 # backups
 *.bak
 *.pre-*

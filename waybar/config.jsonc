@@ -2,27 +2,27 @@
     "modules-left": [
         "custom/arch",
         "ext/workspaces",
-        "custom/sep",
+        "custom/sep#s1",
         "mpris"
     ],
     "modules-center": [],
     "modules-right": [
         "custom/cpucat",
-        "custom/sep",
+        "custom/sep#s2",
         "wireplumber",
-        "custom/sep",
+        "custom/sep#s3",
         "cpu",
-        "custom/sep",
+        "custom/sep#s4",
         "memory",
-        "custom/sep",
+        "custom/sep#s5",
         "disk",
-        "custom/sep",
+        "custom/sep#s6",
         "battery",
-        "custom/sep",
+        "custom/sep#s7",
         "network",
-        "custom/sep",
+        "custom/sep#s8",
         "clock",
-        "custom/sep",
+        "custom/sep#s9",
         "tray"
     ],
     "ext/workspaces": {
@@ -58,7 +58,7 @@
         "spacing": 10
     },
     "clock": {
-        "format-alt": "{:%Y-%m-%d}"
+        "format-alt": "{%Y-%m-%d}"
     },
     "cpu": {
         "format": "CPU: {usage}%",
@@ -94,8 +94,40 @@
         "format": "Connected",
         "format-disconnected": "Disconnected ⚠"
     },
-    "custom/sep": {
+    "custom/sep#s1": {
         "format": "|",
-        "interval": "once"
+        "tooltip": false
+    },
+    "custom/sep#s2": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s3": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s4": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s5": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s6": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s7": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s8": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s9": {
+        "format": "|",
+        "tooltip": false
     }
 }
