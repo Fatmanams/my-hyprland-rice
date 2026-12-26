@@ -1,0 +1,133 @@
+{
+    "modules-left": [
+        "custom/arch",
+        "ext/workspaces",
+        "custom/sep#s1",
+        "mpris"
+    ],
+    "modules-center": [],
+    "modules-right": [
+        "custom/cpucat",
+        "custom/sep#s2",
+        "wireplumber",
+        "custom/sep#s3",
+        "cpu",
+        "custom/sep#s4",
+        "memory",
+        "custom/sep#s5",
+        "disk",
+        "custom/sep#s6",
+        "battery",
+        "custom/sep#s7",
+        "network",
+        "custom/sep#s8",
+        "clock",
+        "custom/sep#s9",
+        "tray"
+    ],
+    "ext/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "warp-on-scroll": false,
+        "format": "{name}",
+        "persistent-workspaces": {
+            "*": 9
+        }
+    },
+    "custom/arch": {
+        "format": " /fatman",
+        "tooltip": false
+    },
+    "custom/cpucat": {
+        "exec": "~/.config/waybar/scripts/catloop.sh",
+        "tooltip": false
+    },
+    "mpris": {
+        "format": " {artist} - {title}",
+        "format-paused": "󰐊 {artist} - {title}",
+        "max-length": 45,
+        "tooltip": true,
+        "player": "drift"
+    },
+    "wireplumber": {
+        "format": "Vol: {volume}%",
+        "format-muted": "Muted",
+        "on-click": "pavucontrol"
+    },
+    "tray": {
+        "spacing": 10
+    },
+    "clock": {
+        "format-alt": "{%Y-%m-%d}"
+    },
+    "cpu": {
+        "format": "CPU: {usage}%",
+        "tooltip": false
+    },
+    "memory": {
+        "format": "Ram: {used:.2f}GiB"
+    },
+    "disk": {
+        "interval": 30,
+        "path": "/",
+        "format": "Disk: {free}"
+    },
+    "battery": {
+        "states": {
+            "good": 95,
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "Bat: {capacity}% {icon} {time}",
+        "format-plugged": "{capacity}% ",
+        "format-alt": "Bat {capacity}%",
+        "format-time": "{H}:{M}",
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ]
+    },
+    "network": {
+        "format": "Connected",
+        "format-disconnected": "Disconnected ⚠"
+    },
+    "custom/sep#s1": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s2": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s3": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s4": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s5": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s6": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s7": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s8": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/sep#s9": {
+        "format": "|",
+        "tooltip": false
+    }
+}
