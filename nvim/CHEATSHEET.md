@@ -50,6 +50,21 @@ Leader: `<Space>` · LocalLeader: `\` · Discover buffer maps anytime with `<lea
 | `<leader>cR` / `<leader>dr` | Rust code action / debuggables (`ft=rust`) |
 | `<leader>D` | Toggle SQL DB UI (`vim-dadbod-ui`) |
 
+## PDF Viewer (`lua/config/pdf.lua`)
+Opening any `*.pdf` opens it in the viewer (image mode via `pdftoppm` + `snacks.image` in Ghostty/Kitty; automatic text-mode fallback via `pdftotext` elsewhere).
+
+| Command / Key | Action |
+| --- | --- |
+| `:PdfView [file]` / `:PdfViewText [file]` / `:PdfPage <n>` | Open PDF (auto or text mode) / jump to page |
+| `]p` / `[p` or `<PageDown>` / `<PageUp>` | Next / prev page (both modes) |
+| `j` / `k` / `<Down>` / `<Up>` / `gg` / `G` | Turn / jump pages (image mode; scrolls in text mode) |
+| `p` | Prompt to jump to page number |
+| `t` | Toggle image / text mode |
+| `+` / `=` / `-` | Increase / decrease render DPI (75–300, default 150) |
+| `0` | Reset render DPI (image mode; start-of-line in text mode) |
+| `r` | Reload PDF (forces fresh render) |
+| `o` / `i` / `q` | Open externally / show info / close viewer |
+
 ## Diagnostics, Lists & Noice
 | Key | Action |
 | --- | --- |

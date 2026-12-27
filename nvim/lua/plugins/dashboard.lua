@@ -40,6 +40,32 @@ return {
         },
       },
       explorer = { enabled = true },
+      image = {
+        enabled = true,
+        -- Omit "pdf" so lua/config/pdf.lua handles multi-page PDF buffers without conflict
+        formats = {
+          "png",
+          "jpg",
+          "jpeg",
+          "gif",
+          "bmp",
+          "webp",
+          "tiff",
+          "heic",
+          "avif",
+          "mp4",
+          "mov",
+          "avi",
+          "mkv",
+          "webm",
+          "icns",
+        },
+        doc = {
+          enabled = true,
+          inline = true, -- inline rendering in Ghostty/Kitty
+          float = true, -- float fallback when inline is unsupported
+        },
+      },
       picker = { enabled = true },
       indent = { enabled = toggles.indent_guides },
       scope = { enabled = toggles.indent_guides },
