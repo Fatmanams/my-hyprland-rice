@@ -52,6 +52,9 @@ return {
   -- Extended a/i text objects (functions, classes, blocks, digits, calls)
   {
     "nvim-mini/mini.ai",
+    dependencies = {
+      { "nvim-treesitter/nvim-treesitter-textobjects", branch = "main" },
+    },
     event = "VeryLazy",
     opts = function()
       local ai = require("mini.ai")
