@@ -17,7 +17,7 @@ return {
       { "<leader>dj", function() require("dap").down() end, desc = "Stack Down" },
       { "<leader>dk", function() require("dap").up() end, desc = "Stack Up" },
       { "<leader>dl", function() require("dap").run_last() end, desc = "Run Last" },
-      { "<leader>dP", function() require("dap").pause() end, desc = "Pause" },
+      { "<leader>dp", function() require("dap").pause() end, desc = "Pause" },
       { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle REPL" },
       { "<leader>ds", function() require("dap").session() end, desc = "Session" },
       { "<leader>dt", function() require("dap").terminate() end, desc = "Terminate" },

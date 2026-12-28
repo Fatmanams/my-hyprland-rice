@@ -56,7 +56,7 @@ return {
             vim.keymap.set("n", "<leader>cR", function()
               vim.cmd.RustLsp("codeAction")
             end, { desc = "Rust Code Action", buffer = bufnr })
-            vim.keymap.set("n", "<leader>dr", function()
+            vim.keymap.set("n", "<leader>dR", function()
               vim.cmd.RustLsp("debuggables")
             end, { desc = "Rust Debuggables", buffer = bufnr })
           end,

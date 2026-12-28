@@ -25,7 +25,7 @@ return {
             { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.picker.grep()" },
             { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.picker.recent()" },
             { icon = " ", key = "c", desc = "Config", action = ":lua Snacks.picker.files({ cwd = vim.fn.stdpath('config') })" },
-            { icon = " ", key = "s", desc = "Restore Session", action = ":lua Snacks.picker.recent()" },
+            { icon = " ", key = "s", desc = "Restore Session", action = ":lua require('persistence').load()" },
             { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
             { icon = "󱌣 ", key = "m", desc = "Mason", action = ":Mason" },
             { icon = " ", key = "q", desc = "Quit", action = ":qa" },
@@ -84,12 +84,10 @@ return {
     keys = {
       -- Explorer sidebar
       { "<leader>e", function() Snacks.explorer() end, desc = "Explorer Sidebar" },
-      { "<leader>E", function() Snacks.explorer({ cwd = vim.uv.cwd() }) end, desc = "Explorer (cwd)" },
 
       -- Find / Picker
       { "<leader><space>", function() Snacks.picker.smart() end, desc = "Smart Find Files" },
       { "<leader>ff", function() Snacks.picker.files() end, desc = "Find Files" },
-      { "<leader>fg", function() Snacks.picker.grep() end, desc = "Grep Text" },
       { "<leader>fr", function() Snacks.picker.recent() end, desc = "Recent Files" },
       { "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
       { "<leader>fc", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end, desc = "Find Config File" },
