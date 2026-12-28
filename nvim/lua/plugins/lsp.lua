@@ -184,10 +184,14 @@ return {
         "marksman",
         "texlab",
       }
+      local bin_overrides = {
+        jsonls = "vscode-json-language-server",
+      }
       for _, server in ipairs(servers) do
         local cfg = vim.lsp.config[server]
         local cmd = cfg and cfg.cmd
-        if type(cmd) == "table" and cmd[1] and vim.fn.executable(cmd[1]) == 1 then
+        local bin = bin_overrides[server] or (type(cmd) == "table" and cmd[1])
+        if bin and vim.fn.executable(bin) == 1 then
           vim.lsp.enable(server)
         end
       end
