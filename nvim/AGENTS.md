@@ -46,6 +46,7 @@ LaTeX and Markdown. Keep Omarchy theme support working.
 | `lua/plugins/debug.lua` | nvim-dap |
 | `lua/plugins/test.lua` | neotest |
 | `lua/plugins/dadbod.lua` | Database UI and SQL completion |
+| `lua/plugins/session.lua` | Session saving and restoring (persistence.nvim) |
 | `lua/plugins/dashboard.lua` | All of snacks.nvim: dashboard, explorer, picker, images |
 | `lua/plugins/ui.lua` | lualine, dropbar, noice, trouble, todo comments, cursor |
 | `lua/plugins/bufferline.lua` | Buffer tabs |
