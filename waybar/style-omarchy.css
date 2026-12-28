@@ -1,0 +1,272 @@
+@import "../omarchy/current/theme/waybar.css";
+@import "/usr/lib/hyprwhspr/config/waybar/hyprwhspr-style.css";
+* {
+  background-color: rgba(0, 0, 0, 0);
+
+  border: none;
+  min-height: 0;
+  font-family: 'MartianMono Nerd Font Mono';
+  font-size: 12px;
+}
+
+.modules-left {
+  margin-left: 0px;
+  background-color: rgba(249, 236, 232, 0.9);
+  padding: 3px;
+  border-radius: 15px;
+}
+
+.modules-right {
+  margin-right: 0px;
+  background-color: rgba(249, 236, 232, 0.9);
+  padding: 3px;
+  border-radius: 15px;
+}
+
+.modules-center {
+  background-color: rgba(249, 236, 232, 0.9);
+  padding: 3px;
+  border-radius: 15px;
+}
+
+#workspaces button {
+  transition: all 0.4s ease;
+  background-color: @background;
+  color: @foreground;
+  margin: 0 1.5px;
+  min-width: 9px;
+  border-radius: 15px;
+}
+/* === TTS MODULE STYLES === */
+
+/* === STATUS STATES === */
+
+/* When Server is Offline */
+#custom-tts-status.offline {
+    color: #4c566a; /* Dimmed/Grey */
+}
+
+/* When Engine is Idle (Ready but not speaking) */
+#custom-tts-status.stopped {
+    color: @foreground;
+}
+
+/* When ACTIVELY SPEAKING */
+#custom-tts-status.speaking {
+    color: #a3be8c; /* Green (or choose #bf616a for Red) */
+    background-color: rgba(163, 190, 140, 0.2); /* Subtle green background tint */
+    border-radius: 15px;
+    transition: all 0.3s ease;
+}
+
+/* Optional: Make the speaker icon pulse when talking */
+@keyframes pulse-tts {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+#custom-tts-status.speaking {
+    animation-name: pulse-tts;
+    animation-duration: 2s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+#custom-pomodoro-count {
+  background-color: @background;
+  color: @foreground;
+  min-width: 12px;
+  margin: 0 2px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 15px;
+}
+#custom-tasks {
+  background-color: @background;
+  color: @foreground;
+  min-width: 12px;
+  margin: 0 2px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 15px;
+}
+
+
+#custom-pomodoro-count { font-weight: 600; }
+#workspaces button.active {
+  background-color: @background;
+  color: @foreground;
+  min-width: 40px;
+  border-radius: 15px;
+}
+
+#workspaces button:hover {
+  border-radius: 15px;
+  background-color: @foreground;
+}
+
+#workspaces button.empty {
+  opacity: 0.7;
+}
+
+
+
+#temperature,
+#backlight,
+#memory,
+#tray,
+#custom-idle,
+#cpu,
+#battery,
+#network,
+#clock,
+#window,
+#bluetooth,
+#pulseaudio,
+#custom-omarchy,
+#custom-record_transcribe,
+#custom-tts-status,
+#power-profiles-daemon,
+#custom-update,
+#custom-power {
+  background-color: @background;
+  color: @foreground;
+  min-width: 12px;
+  margin: 0 2px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 15px;
+}
+
+
+
+/* Only apply red warning if NOT charging and NOT plugged in */
+window#waybar #battery.warning:not(.charging):not(.plugged) {
+    color: #cc0000;
+}
+
+/* Only apply critical blinking if NOT charging and NOT plugged in */
+window#waybar #battery.critical:not(.charging):not(.plugged) {
+    color: #ff0000;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+/* If it IS charging/plugged, force it back to normal color (white/foreground) */
+window#waybar #battery.charging,
+window#waybar #battery.plugged {
+    color: @foreground;
+    animation-name: none; /* Stop any blinking */
+}
+
+@keyframes blink {
+    to {
+        color: #ffffff;
+    }
+}
+
+
+
+
+#custom-pomodoro { font-weight: 600; }
+#custom-pomodoro.paused { opacity: 0.7; border-bottom: 2px solid @foreground; }
+
+#custom-pomodoro {
+  background-color: @background;
+  color: @foreground;
+  min-width: 12px;
+  margin: 0 2px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 15px;
+}
+#custom-expand-icon {
+  margin-right: 7px;
+}
+
+
+
+
+/* This styles the tooltip box */
+tooltip {
+  padding: 2px;
+  background-color: @background;
+  color: @foreground; /* This line doesn't always work for the text */
+  border-radius: 15px;
+  border: solid 1px @foreground;
+}
+
+/* ADD THIS BLOCK to style the text INSIDE the box */
+tooltip label {
+  color: @foreground;
+}
+
+
+
+
+
+#custom-update {
+  font-size: 10px;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+
+#custom-screenrecording-indicator,
+#custom-idle-indicator,
+#custom-notification-silencing-indicator {
+  min-width: 12px;
+  margin-left: 5px;
+  margin-right: 0;
+  font-size: 10px;
+  padding-bottom: 1px;
+}
+
+#custom-screenrecording-indicator.active {
+  color: #a55555;
+}
+
+#custom-power {
+  padding-left: 12px;
+}
+
+/* #window {
+  background-color: @foreground;
+  color: @background;
+  border-radius: 15px;
+} */
+
+#tray menu {
+  background-color: @background;
+  color: @foreground;
+}
+
+#custom-voxtype {
+  min-width: 12px;
+  margin: 0 0 0 7.5px;
+}
+
+#custom-voxtype.recording {
+  color: #a55555;
+}
+
+#custom-idle-indicator.active,
+#custom-notification-silencing-indicator.active {
+  color: #a55555;
+}
+
+#custom-weather {
+  margin-left: 7.5px;
+  margin-right: 7.5px;
+}
+
+#custom-weather.unavailable {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
