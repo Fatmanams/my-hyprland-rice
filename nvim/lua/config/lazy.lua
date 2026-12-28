@@ -18,13 +18,12 @@ vim.opt.rtp:prepend(lazypath)
 -- Load core editor options before plugins initialize
 require("config.options")
 
--- Load keymaps and autocmds on VeryLazy so startup stays snappy
+-- Load keymaps on VeryLazy so startup stays snappy
 vim.api.nvim_create_autocmd("User", {
   pattern = "VeryLazy",
   once = true,
   callback = function()
     require("config.keymaps")
-    require("config.autocmds")
   end,
 })
 
@@ -80,3 +79,5 @@ require("lazy").setup({
     },
   },
 })
+
+require("config.autocmds")

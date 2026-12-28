@@ -1,7 +1,8 @@
 -- LSP stack: lazydev.nvim, minimal mason.nvim, and native vim.lsp.config (0.11+).
 local function lsp_on_attach(client, bufnr)
-  local map = function(mode, lhs, rhs, desc)
-    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
+  local map = function(mode, lhs, rhs, desc, opts)
+    local map_opts = vim.tbl_extend("force", { buffer = bufnr, desc = desc, silent = true }, opts or {})
+    vim.keymap.set(mode, lhs, rhs, map_opts)
   end
 
   -- Disable Ruff hover so Pyright/Basedpyright owns type hover info
@@ -11,7 +12,7 @@ local function lsp_on_attach(client, bufnr)
 
   map("n", "gd", vim.lsp.buf.definition, "Goto Definition")
   map("n", "gD", vim.lsp.buf.declaration, "Goto Declaration")
-  map("n", "gr", vim.lsp.buf.references, "References")
+  map("n", "gr", vim.lsp.buf.references, "References", { nowait = true })
   map("n", "gI", vim.lsp.buf.implementation, "Goto Implementation")
   map("n", "gy", vim.lsp.buf.type_definition, "Goto Type Definition")
   map("n", "K", vim.lsp.buf.hover, "Hover Docs")
@@ -184,10 +185,14 @@ return {
         "marksman",
         "texlab",
       }
+      local bin_overrides = {
+        jsonls = "vscode-json-language-server",
+      }
       for _, server in ipairs(servers) do
         local cfg = vim.lsp.config[server]
         local cmd = cfg and cfg.cmd
-        if type(cmd) == "table" and cmd[1] and vim.fn.executable(cmd[1]) == 1 then
+        local bin = bin_overrides[server] or (type(cmd) == "table" and cmd[1])
+        if bin and vim.fn.executable(bin) == 1 then
           vim.lsp.enable(server)
         end
       end

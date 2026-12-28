@@ -88,9 +88,9 @@ return {
                 local spec = lint.linters[name]
                 local cmd = type(spec) == "table" and spec.cmd or name
                 if type(cmd) == "function" then
-                  return true
+                  cmd = cmd()
                 end
-                return cmd and vim.fn.executable(cmd) == 1
+                return type(cmd) == "string" and vim.fn.executable(cmd) == 1
               end, configured)
               if #avail > 0 then
                 lint.try_lint(avail)
