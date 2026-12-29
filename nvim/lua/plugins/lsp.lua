@@ -1,4 +1,12 @@
 -- LSP stack: lazydev.nvim, minimal mason.nvim, and native vim.lsp.config (0.11+).
+local symbol_usage_fts = { python = true, c = true, cpp = true }
+local symbol_usage_disabled_lsps = {
+  lua_ls = true,
+  vtsls = true,
+  marksman = true,
+  ["rust-analyzer"] = true,
+}
+
 local function lsp_on_attach(client, bufnr)
   local map = function(mode, lhs, rhs, desc, opts)
     local map_opts = vim.tbl_extend("force", { buffer = bufnr, desc = desc, silent = true }, opts or {})
@@ -36,6 +44,40 @@ local function lsp_on_attach(client, bufnr)
       vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
     end, "Toggle Inlay Hints")
   end
+
+  -- Code lens (native LSP 0.12+/0.13) + symbol-usage.nvim toggle on <leader>cl
+  if client:supports_method("textDocument/codeLens") and vim.lsp.codelens then
+    vim.lsp.codelens.enable(true, { bufnr = bufnr })
+  end
+  map("n", "<leader>cl", function()
+    local clients = vim.lsp.get_clients({ bufnr = bufnr })
+    local has_codelens = false
+    local su_blocked = false
+    for _, c in ipairs(clients) do
+      if c:supports_method("textDocument/codeLens") then
+        has_codelens = true
+      end
+      if symbol_usage_disabled_lsps[c.name] then
+        su_blocked = true
+      end
+    end
+    local toggled = {}
+    if has_codelens and vim.lsp.codelens then
+      local enabled = vim.lsp.codelens.is_enabled({ bufnr = bufnr })
+      vim.lsp.codelens.enable(not enabled, { bufnr = bufnr })
+      table.insert(toggled, "Code lens: " .. (not enabled and "ON" or "OFF"))
+    end
+    if symbol_usage_fts[vim.bo[bufnr].filetype] and not su_blocked then
+      local ok, su = pcall(require, "symbol-usage")
+      if ok and su.toggle then
+        su.toggle()
+        table.insert(toggled, "Symbol usage toggled")
+      end
+    end
+    if #toggled > 0 then
+      vim.notify(table.concat(toggled, " | "), vim.log.levels.INFO, { title = "Code Lens" })
+    end
+  end, "Toggle Code Lens / Symbol Usage")
 end
 
 return {
@@ -211,7 +253,22 @@ return {
           Lua = {
             workspace = { checkThirdParty = false },
             completion = { callSnippet = "Replace" },
+            codeLens = { enable = true },
             telemetry = { enable = false },
+          },
+        },
+      })
+
+      -- TypeScript/JavaScript: enable reference & implementation code lenses
+      vim.lsp.config("vtsls", {
+        settings = {
+          typescript = {
+            referencesCodeLens = { enabled = true, showOnAllFunctions = true },
+            implementationsCodeLens = { enabled = true },
+          },
+          javascript = {
+            referencesCodeLens = { enabled = true, showOnAllFunctions = true },
+            implementationsCodeLens = { enabled = true },
           },
         },
       })
@@ -247,5 +304,17 @@ return {
         end
       end
     end,
+  },
+
+  -- Inline reference counts for Python, C, and C++ (where LSPs lack code lens)
+  {
+    "Wansmer/symbol-usage.nvim",
+    ft = { "python", "c", "cpp" },
+    opts = {
+      request_pending_text = false,
+      disable = {
+        lsp = { "lua_ls", "vtsls", "marksman", "rust-analyzer" },
+      },
+    },
   },
 }
