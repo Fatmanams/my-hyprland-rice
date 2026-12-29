@@ -121,3 +121,13 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })
+
+-- Reset keyboard layout on leaving insert mode under Hyprland
+if vim.env.HYPRLAND_INSTANCE_SIGNATURE and vim.fn.executable("hyprctl") == 1 then
+  vim.api.nvim_create_autocmd("InsertLeave", {
+    group = augroup("hypr_xkb_reset"),
+    callback = function()
+      vim.system({ "hyprctl", "switchxkblayout", "all", "0" }, {}, function() end)
+    end,
+  })
+end

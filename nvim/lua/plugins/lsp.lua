@@ -72,6 +72,49 @@ return {
     },
   },
 
+  -- Declarative tool installer (manual via :MasonToolsInstall; never runs on startup)
+  {
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
+    dependencies = { "mason-org/mason.nvim" },
+    cmd = {
+      "MasonToolsInstall",
+      "MasonToolsInstallSync",
+      "MasonToolsUpdate",
+      "MasonToolsUpdateSync",
+      "MasonToolsClean",
+    },
+    opts = {
+      run_on_start = false,
+      ensure_installed = {
+        -- LSP servers
+        vim.g.python_lsp or "pyright",
+        "ruff",
+        "lua-language-server",
+        "clangd",
+        "neocmakelsp",
+        "vtsls",
+        "json-lsp",
+        "marksman",
+        "texlab",
+        "bash-language-server",
+        "yaml-language-server",
+        "html-lsp",
+        "css-lsp",
+        -- Formatters (rustfmt comes from rustup; fish_indent comes from fish)
+        "stylua",
+        "clang-format",
+        "prettier",
+        "shfmt",
+        -- Linters
+        "eslint_d",
+        "markdownlint-cli2",
+        -- Debug adapters
+        "debugpy",
+        "codelldb",
+      },
+    },
+  },
+
   -- Native vim.lsp.config / vim.lsp.enable setup using nvim-lspconfig server defaults
   {
     "neovim/nvim-lspconfig",
@@ -184,9 +227,16 @@ return {
         "jsonls",
         "marksman",
         "texlab",
+        "bashls",
+        "yamlls",
+        "html",
+        "cssls",
       }
       local bin_overrides = {
         jsonls = "vscode-json-language-server",
+        yamlls = "yaml-language-server",
+        html = "vscode-html-language-server",
+        cssls = "vscode-css-language-server",
       }
       for _, server in ipairs(servers) do
         local cfg = vim.lsp.config[server]
