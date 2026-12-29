@@ -16,8 +16,15 @@ QtObject {
     readonly property color white: "#ffffff"
     readonly property color surface: "#161824"
 
-    // Typography from waybar/style.css
-    readonly property string fontFamily: "Iosevka Nerd Font"
+    // Typography from waybar/style.css, falling back to an installed Nerd Font
+    readonly property string fontFamily: {
+        const installed = Qt.fontFamilies()
+        if (installed.indexOf("Iosevka Nerd Font") !== -1)
+            return "Iosevka Nerd Font"
+        if (installed.indexOf("JetBrainsMono Nerd Font") !== -1)
+            return "JetBrainsMono Nerd Font"
+        return "monospace"
+    }
     readonly property int fontSize: 14
     readonly property bool fontBold: true
 

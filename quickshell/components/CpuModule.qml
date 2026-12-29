@@ -37,6 +37,16 @@ BarModule {
     }
 
     Timer {
+        interval: 300
+        running: true
+        repeat: false
+        onTriggered: {
+            if (!cpuProc.running)
+                cpuProc.running = true
+        }
+    }
+
+    Timer {
         interval: 5000
         running: true
         repeat: true
