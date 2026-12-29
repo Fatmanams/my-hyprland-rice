@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
@@ -8,6 +9,8 @@ PanelWindow {
 
     property bool opened: false
 
+    property string hostName: "host"
+    property string clockTime: ""
     property string cpu: "--"
     property string ram: "--"
     property string gpu: "--"
@@ -17,20 +20,25 @@ PanelWindow {
 
     visible: opened || anim.running
 
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-dashboard"
+
     implicitWidth: 420
     implicitHeight: 290
 
     anchors {
         top: true
-        left: true
     }
 
     margins {
-        top: 2
-        left: 2
+        top: Theme.marginTop + Theme.barHeight + Theme.marginBottom
     }
 
-    color: "#050505"
+    color: "transparent"
+
+    function updateClock() {
+        root.clockTime = Qt.formatDateTime(new Date(), "HH:mm")
+    }
 
     NumberAnimation {
         id: anim
@@ -45,8 +53,24 @@ PanelWindow {
         anim.to = opened ? 1 : 0
         anim.restart()
 
-        if (opened && !stats.running)
-            stats.running = true
+        if (opened) {
+            root.updateClock()
+            if (!stats.running)
+                stats.running = true
+        }
+    }
+
+    Process {
+        id: hostnameProc
+        command: ["uname", "-n"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const value = text.trim()
+                if (value !== "")
+                    root.hostName = value
+            }
+        }
+        Component.onCompleted: running = true
     }
 
     Process {
@@ -68,7 +92,7 @@ PanelWindow {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                var values = text.trim().split("\n")
+                const values = text.trim().split("\n")
 
                 if (values.length >= 4) {
                     root.cpu = values[0]
@@ -86,32 +110,32 @@ PanelWindow {
         repeat: true
 
         onTriggered: {
+            root.updateClock()
             if (!stats.running)
                 stats.running = true
         }
     }
 
     Component.onCompleted: {
+        root.updateClock()
         stats.running = true
     }
 
-    // Outer window frame
     Rectangle {
         anchors.fill: parent
-        color: "#050505"
+        color: Theme.bg
         border.width: 1
-        border.color: "#444444"
+        border.color: Theme.brblk
 
         opacity: root.slide
         y: -12 * (1 - root.slide)
 
-        // Inner subtle border
         Rectangle {
             anchors.fill: parent
             anchors.margins: 2
             color: "transparent"
             border.width: 1
-            border.color: "#171717"
+            border.color: Theme.blk
         }
 
         ColumnLayout {
@@ -123,26 +147,27 @@ PanelWindow {
                 Layout.fillWidth: true
 
                 Text {
-                    text: "zei."
-                    color: "#ffffff"
-                    font.family: "Departure Mono Nerd Font"
+                    text: root.hostName
+                    color: Theme.cyn
+                    font.family: Theme.fontFamily
                     font.pixelSize: 17
+                    font.bold: Theme.fontBold
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: Qt.formatDateTime(new Date(), "HH:mm")
-                    color: "#aaaaaa"
-                    font.family: "Departure Mono Nerd Font"
-                    font.pixelSize: 11
+                    text: root.clockTime
+                    color: Theme.fg
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
                 }
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 1
-                color: "#333333"
+                Layout.preferredHeight: 1
+                color: Theme.blk
             }
 
             GridLayout {
@@ -153,21 +178,22 @@ PanelWindow {
 
                 Repeater {
                     model: [
-                        { name: "cpu ", value: root.cpu },
-                        { name: "memory ", value: root.ram },
-                        { name: "gpu 󰢮", value: root.gpu },
-                        { name: "uptime ", value: root.uptime }
+                        { name: "cpu \uf4bc", value: root.cpu, accent: Theme.grn },
+                        { name: "memory \uefc5", value: root.ram, accent: Theme.mag },
+                        { name: "gpu \udb82\udcae", value: root.gpu, accent: Theme.blu },
+                        { name: "uptime \uf4e3", value: root.uptime, accent: Theme.cyn }
                     ]
 
                     delegate: Rectangle {
+                        id: card
                         required property var modelData
 
                         Layout.fillWidth: true
                         Layout.preferredHeight: 88
 
-                        color: "#0b0b0b"
+                        color: Theme.surface
                         border.width: 1
-                        border.color: "#292929"
+                        border.color: Theme.blk
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -175,17 +201,19 @@ PanelWindow {
                             spacing: 8
 
                             Text {
-                                text: modelData.name
-                                color: "#888888"
-                                font.family: "Departure Mono Nerd Font"
+                                text: card.modelData.name
+                                color: card.modelData.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 11
+                                font.bold: Theme.fontBold
                             }
 
                             Text {
-                                text: modelData.value
-                                color: "#eeeeee"
-                                font.family: "Departure Mono Nerd Font"
+                                text: card.modelData.value
+                                color: Theme.white
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 17
+                                font.bold: Theme.fontBold
                                 elide: Text.ElideRight
 
                                 Layout.fillWidth: true
@@ -203,18 +231,18 @@ PanelWindow {
                 Layout.fillWidth: true
 
                 Text {
-                    text: "/Zei"
-                    color: "#aaaaaa"
-                    font.family: "Departure Mono Nerd Font"
+                    text: "quickshell"
+                    color: Theme.fg
+                    font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
 
                 Item { Layout.fillWidth: true }
 
                 Text {
-                    text: "NixOS"
-                    color: "#666666"
-                    font.family: "Departure Mono Nerd Font"
+                    text: "Fedora"
+                    color: Theme.brblk
+                    font.family: Theme.fontFamily
                     font.pixelSize: 11
                 }
             }

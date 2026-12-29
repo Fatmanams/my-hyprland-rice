@@ -53,14 +53,14 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(
         "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland && systemctl --user start hyprpolkitagent"
     )
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("qs")
+    -- Fallback bar:
+    -- hl.exec_cmd("waybar")
     -- awww-daemon restores the last wallpaper by itself; randwall.sh --if-unset only
     -- picks a random one from ~/.config/wallpaper on the very first run.
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("bash ~/.config/hypr/randwall.sh --if-unset")
     -- hl.exec_cmd("openrgb")
-    -- quickshell conf auto start
-    --hl.exec_cmd("qs")
 end)
 
 -------------------------------
@@ -425,8 +425,8 @@ local function compact_workspaces()
         }))
     end
 
-    -- Force Waybar to refresh its workspace state
-    hl.exec_cmd("pkill -SIGUSR2 waybar")
+    -- Fallback: force Waybar to refresh its workspace state
+    -- hl.exec_cmd("pkill -SIGUSR2 waybar")
 end
 
 hl.on("workspace.removed", compact_workspaces)
