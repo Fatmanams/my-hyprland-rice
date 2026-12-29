@@ -59,6 +59,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("bash ~/.config/hypr/randwall.sh --if-unset")
     -- hl.exec_cmd("openrgb")
+    -- quickshell conf auto start
+    --hl.exec_cmd("qs")
 end)
 
 -------------------------------
