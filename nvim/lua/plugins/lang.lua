@@ -24,13 +24,14 @@ return {
     version = false,
   },
 
-  -- Markdown: inline rendering in editor buffers (<leader>um toggle)
+  -- Markdown: inline rendering in editor buffers (<leader>um toggle; math handled by snacks.image)
   {
     "MeanderingProgrammer/render-markdown.nvim",
     ft = { "markdown", "rmd", "org" },
     opts = {
       code = { sign = false, width = "block", right_pad = 1 },
       heading = { sign = false },
+      latex = { enabled = false },
     },
     keys = {
       {
@@ -42,6 +43,46 @@ return {
         ft = "markdown",
       },
     },
+  },
+
+  -- Markdown/HTML: browser live preview with KaTeX/Mermaid and sync scroll
+  {
+    "brianhuster/live-preview.nvim",
+    tag = "v0.9.7",
+    cmd = "LivePreview",
+    config = function()
+      require("livepreview.config").set({ address = "127.0.0.1" })
+    end,
+    keys = {
+      { "<leader>mp", "<cmd>LivePreview start<cr>", desc = "Start Live Preview" },
+      { "<leader>mP", "<cmd>LivePreview close<cr>", desc = "Close Live Preview" },
+    },
+  },
+
+  -- Markdown: paste clipboard images into notes with auto-generated links
+  {
+    "HakonHarnes/img-clip.nvim",
+    tag = "v0.6.0",
+    cmd = "PasteImage",
+    opts = {},
+    keys = {
+      { "<leader>mi", "<cmd>PasteImage<cr>", desc = "Paste Image" },
+    },
+  },
+
+  -- Markdown: automatic list continuation and checkbox toggling
+  {
+    "bullets-vim/bullets.vim",
+    tag = "2.0.0",
+    ft = { "markdown", "text", "gitcommit" },
+    init = function()
+      vim.g.bullets_set_mappings = 0
+      vim.g.bullets_custom_mappings = {
+        { "imap", "<CR>", "<Plug>(bullets-newline)" },
+        { "nmap", "o", "<Plug>(bullets-newline)" },
+        { "nmap", "<leader>mx", "<Plug>(bullets-toggle-checkbox)" },
+      }
+    end,
   },
 
   -- Rust: rustaceanvim manages rust-analyzer and debuggables (cross-platform codelldb)
