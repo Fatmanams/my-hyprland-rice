@@ -107,11 +107,12 @@ return {
     },
   },
 
-  -- LaTeX: vimtex (lazy by ft; set lazy=false if you need inverse search from PDF viewer)
+  -- LaTeX: vimtex (eagerly loaded so inverse search works from the PDF viewer)
   {
     "lervag/vimtex",
-    ft = { "tex", "plaintex", "bib" },
+    lazy = false,
     init = function()
+      vim.g.vimtex_view_method = "zathura_simple"
       vim.g.vimtex_mappings_disable = { n = { "K" } } -- keep K for LSP hover
       vim.g.vimtex_quickfix_method = vim.fn.executable("pplatex") == 1 and "pplatex" or "latexlog"
     end,

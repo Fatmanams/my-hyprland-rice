@@ -35,6 +35,35 @@ return {
       for name, sign in pairs(signs) do
         vim.fn.sign_define("Dap" .. name, { text = sign[1], texthl = sign[2], linehl = sign[3], numhl = sign[3] })
       end
+
+      -- C/C++: codelldb server adapter (only registered when installed on PATH)
+      local codelldb = vim.fn.exepath("codelldb")
+      if codelldb ~= "" then
+        local dap = require("dap")
+        dap.adapters.codelldb = {
+          type = "server",
+          port = "${port}",
+          executable = {
+            command = codelldb,
+            args = { "--port", "${port}" },
+            detached = vim.fn.has("win32") == 0,
+          },
+        }
+        local cpp_launch = {
+          {
+            name = "Launch file",
+            type = "codelldb",
+            request = "launch",
+            program = function()
+              return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+            end,
+            cwd = "${workspaceFolder}",
+            stopOnEntry = false,
+          },
+        }
+        dap.configurations.c = cpp_launch
+        dap.configurations.cpp = cpp_launch
+      end
     end,
   },
 
