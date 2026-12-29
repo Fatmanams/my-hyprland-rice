@@ -65,6 +65,7 @@ return {
           inline = true, -- inline rendering in Ghostty/Kitty
           float = true, -- float fallback when inline is unsupported
         },
+        math = { enabled = true },
       },
       picker = { enabled = true },
       indent = { enabled = toggles.indent_guides },
