@@ -42,7 +42,7 @@ return {
       explorer = { enabled = true },
       image = {
         enabled = true,
-        -- Omit "pdf" so lua/config/pdf.lua handles multi-page PDF buffers without conflict
+        -- Omit "pdf" so pdf-view.nvim handles PDF buffers without conflict
         formats = {
           "png",
           "jpg",
