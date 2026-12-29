@@ -35,7 +35,6 @@ LaTeX and Markdown. Keep Omarchy theme support working.
 | `lua/config/toggles.lua` | On/off switches for animations and visuals |
 | `lua/config/palette.lua` | Monokai colors |
 | `lua/config/omarchy.lua` | Follows the Omarchy theme, live reload, transparency |
-| `lua/config/pdf.lua` | Built-in PDF viewer |
 | `lua/plugins/core.lua` | which-key, gitsigns, icons |
 | `lua/plugins/coding.lua` | flash, mini.ai, mini.pairs, mini.surround, comments |
 | `lua/plugins/completion.lua` | blink.cmp and snippets |
@@ -50,6 +49,7 @@ LaTeX and Markdown. Keep Omarchy theme support working.
 | `lua/plugins/dashboard.lua` | All of snacks.nvim: dashboard, explorer, picker, images |
 | `lua/plugins/ui.lua` | lualine, dropbar, noice, trouble, todo comments, cursor |
 | `lua/plugins/bufferline.lua` | Buffer tabs |
+| `lua/plugins/pdf.lua` | PDF viewer (pdf-view.nvim) and TeX forward search |
 | `lua/plugins/colorscheme.lua` | Tokyo Night, Monokai overrides, Omarchy theme specs |
 
 ## Conventions

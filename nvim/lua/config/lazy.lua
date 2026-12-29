@@ -27,29 +27,6 @@ vim.api.nvim_create_autocmd("User", {
   end,
 })
 
--- Register PDF viewer lazily before CLI file args trigger BufReadCmd
-vim.api.nvim_create_autocmd("BufReadCmd", {
-  group = vim.api.nvim_create_augroup("user_pdfview_entry", { clear = true }),
-  pattern = { "*.pdf", "*.PDF" },
-  callback = function(ev)
-    require("config.pdf").open(ev.match, { source_buf = ev.buf })
-  end,
-})
-vim.api.nvim_create_user_command("PdfView", function(cmd)
-  require("config.pdf").open(cmd.args ~= "" and cmd.args or nil)
-end, { nargs = "?", complete = "file", desc = "Open PDF in multi-page viewer" })
-vim.api.nvim_create_user_command("PdfViewText", function(cmd)
-  require("config.pdf").open(cmd.args ~= "" and cmd.args or nil, { mode = "text" })
-end, { nargs = "?", complete = "file", desc = "Open PDF in text mode" })
-vim.api.nvim_create_user_command("PdfPage", function(cmd)
-  local page = tonumber(cmd.args)
-  if not page then
-    vim.notify("Usage: :PdfPage <number>", vim.log.levels.WARN, { title = "PDF View" })
-    return
-  end
-  require("config.pdf").goto_page(page)
-end, { nargs = 1, desc = "Jump to page in active PDF viewer" })
-
 require("lazy").setup({
   spec = {
     { import = "plugins" },
