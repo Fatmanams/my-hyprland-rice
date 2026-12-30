@@ -83,8 +83,22 @@ local function apply_fallback()
   end
 end
 
-local omarchy_specs, omarchy_scheme, omarchy_path = omarchy.load_spec()
-local has_omarchy_theme = omarchy_path ~= nil and omarchy_scheme ~= nil and omarchy_scheme ~= "tokyonight"
+-- Every plugin Omarchy's themes ask for, declared up front so a theme switch can load it while Neovim is open.
+-- Source: basecamp/omarchy themes/*/neovim.lua and default/themed/neovim.lua.tpl (tokyonight is declared below).
+local omarchy_themes = {
+  { "EdenEast/nightfox.nvim", tag = "v3.10.0" }, -- nord
+  { "bjarneo/hackerman.nvim", dependencies = { "aether" } },
+  { "catppuccin/nvim", name = "catppuccin", tag = "v2.0.0" },
+  { "ellisonleao/gruvbox.nvim", tag = "2.0.0" },
+  { "ficcdaf/ashen.nvim", tag = "v0.11.0" }, -- solitude
+  { "kepano/flexoki-neovim" },
+  { "neanias/everforest-nvim" },
+  { "omacom-io/lumon.nvim" },
+  { "omacom/aether.nvim", name = "aether", branch = "v3" }, -- themes generated from Omarchy's template
+  { "rebelot/kanagawa.nvim" },
+  { "rose-pine/neovim", name = "rose-pine", tag = "v3.0.2" },
+  { "tahayvr/matteblack.nvim", tag = "v1.0" },
+}
 
 local specs = {
   {
@@ -104,17 +118,6 @@ local specs = {
       local tokyonight = require("tokyonight")
       tokyonight.setup(build_tokyonight_opts(toggles.transparent))
 
-      if has_omarchy_theme then
-        local ok = pcall(vim.cmd.colorscheme, omarchy_scheme)
-        if not ok then
-          vim.cmd.colorscheme("tokyonight-night")
-        else
-          omarchy.apply_transparency(toggles.transparent)
-        end
-      else
-        vim.cmd.colorscheme("tokyonight-night")
-      end
-
       -- Keep <leader>uT working without clobbering Monokai or the active Omarchy theme
       toggles.on_transparency = function(transparent)
         local current = vim.g.colors_name
@@ -127,25 +130,40 @@ local specs = {
         end
       end
 
+      vim.api.nvim_create_user_command("OmarchyReload", function()
+        local ok, message = omarchy.reload(apply_fallback)
+        local level = ok and vim.log.levels.INFO or vim.log.levels.WARN
+        vim.notify(ok and "Applied " .. message or message, level, { title = "Omarchy" })
+      end, { desc = "Reapply the active Omarchy theme" })
+
+      -- When plugins are missing, lazy loads tokyonight to color its install window, before the
+      -- theme plugin exists. So retry once lazy is done, and only warn about that second attempt.
+      if not omarchy.apply_active(apply_fallback) then
+        vim.api.nvim_create_autocmd("User", {
+          pattern = "LazyDone",
+          once = true,
+          callback = function()
+            omarchy.apply_and_warn(apply_fallback)
+          end,
+        })
+      end
       -- Passively follow Omarchy's theme changer whenever it swaps current/theme
       omarchy.start_watcher(apply_fallback)
     end,
   },
 }
 
--- Keep Omarchy 4's generated theme engine (aether.nvim v3) ready on Omarchy machines
-if omarchy.is_present() then
-  table.insert(specs, {
-    "omacom/aether.nvim",
-    branch = "v3",
-    name = "aether",
-    lazy = true,
-  })
+local declared = { ["folke/tokyonight.nvim"] = true }
+for _, spec in ipairs(omarchy_themes) do
+  spec.lazy = true
+  spec.cond = omarchy.is_present()
+  declared[spec[1]] = true
+  table.insert(specs, spec)
 end
 
--- Load Omarchy's active theme plugin spec(s) above priority 1000 (LazyVim stripped)
-if has_omarchy_theme then
-  for _, entry in ipairs(omarchy_specs) do
+-- A user-installed theme may need a plugin outside that list: declare it so lazy installs it.
+for _, entry in ipairs((omarchy.load_spec())) do
+  if not declared[entry[1]] then
     table.insert(specs, entry)
   end
 end

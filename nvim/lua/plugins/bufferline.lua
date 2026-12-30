@@ -1,5 +1,30 @@
--- Bufferline with shared Monokai palette, transparent background, and snacks_layout_box offset.
+-- Bufferline with shared Monokai palette (tokyonight only), transparent background, and snacks_layout_box offset.
 local c = require("config.palette")
+
+local monokai = {
+  fill = { bg = "NONE" },
+  background = { fg = c.comment, bg = "NONE" },
+  buffer_visible = { fg = c.comment, bg = "NONE" },
+  buffer_selected = { fg = c.text, bg = "NONE", bold = true, italic = false },
+
+  separator = { fg = "NONE", bg = "NONE" },
+  separator_visible = { fg = "NONE", bg = "NONE" },
+  separator_selected = { fg = "NONE", bg = "NONE" },
+
+  indicator_selected = { fg = c.pink, bg = "NONE" },
+  modified = { fg = c.orange, bg = "NONE" },
+  modified_visible = { fg = c.orange, bg = "NONE" },
+  modified_selected = { fg = c.orange, bg = "NONE" },
+
+  error = { fg = c.pink, bg = "NONE" },
+  error_selected = { fg = c.pink, bg = "NONE", bold = true },
+  warning = { fg = c.yellow, bg = "NONE" },
+  warning_selected = { fg = c.yellow, bg = "NONE", bold = true },
+  info = { fg = c.blue, bg = "NONE" },
+  info_selected = { fg = c.blue, bg = "NONE", bold = true },
+  hint = { fg = c.green, bg = "NONE" },
+  hint_selected = { fg = c.green, bg = "NONE", bold = true },
+}
 
 return {
   "akinsho/bufferline.nvim",
@@ -44,29 +69,9 @@ return {
         { filetype = "snacks_layout_box", text = "Explorer", highlight = "Directory", text_align = "left" },
       },
     },
-    highlights = {
-      fill = { bg = "NONE" },
-      background = { fg = c.comment, bg = "NONE" },
-      buffer_visible = { fg = c.comment, bg = "NONE" },
-      buffer_selected = { fg = c.text, bg = "NONE", bold = true, italic = false },
-
-      separator = { fg = "NONE", bg = "NONE" },
-      separator_visible = { fg = "NONE", bg = "NONE" },
-      separator_selected = { fg = "NONE", bg = "NONE" },
-
-      indicator_selected = { fg = c.pink, bg = "NONE" },
-      modified = { fg = c.orange, bg = "NONE" },
-      modified_visible = { fg = c.orange, bg = "NONE" },
-      modified_selected = { fg = c.orange, bg = "NONE" },
-
-      error = { fg = c.pink, bg = "NONE" },
-      error_selected = { fg = c.pink, bg = "NONE", bold = true },
-      warning = { fg = c.yellow, bg = "NONE" },
-      warning_selected = { fg = c.yellow, bg = "NONE", bold = true },
-      info = { fg = c.blue, bg = "NONE" },
-      info_selected = { fg = c.blue, bg = "NONE", bold = true },
-      hint = { fg = c.green, bg = "NONE" },
-      hint_selected = { fg = c.green, bg = "NONE", bold = true },
-    },
+    -- Monokai only under tokyonight. Other themes keep the colors bufferline derives from them.
+    highlights = function()
+      return (vim.g.colors_name or ""):find("^tokyonight") and vim.deepcopy(monokai) or {}
+    end,
   },
 }
