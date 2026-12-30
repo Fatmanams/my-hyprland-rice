@@ -1,0 +1,35 @@
+name: Update Caelestia
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}" repo
+          git clone --depth 1 https://github.com/caelestia-dots/shell.git up
+          sha=$(git -C up rev-parse HEAD)
+          rm -rf up/.git up/.github
+          cd repo
+          rm -rf quickshell/caelestia
+          mkdir -p quickshell
+          cp -a ../up quickshell/caelestia
+          echo "$sha" > quickshell/caelestia.commit
+          git add -A -f quickshell/caelestia quickshell/caelestia.commit
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git switch -c caelestia-update
+          git commit -m "Update Caelestia to $sha"
+          git push -f origin caelestia-update
+          if [ -z "$(gh pr list --head caelestia-update --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head caelestia-update --title "Update Caelestia shell" --body "Upstream commit: $sha"
+          fi
