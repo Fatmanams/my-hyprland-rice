@@ -40,6 +40,7 @@ return {
           { "<leader>i", group = "repl" },
           { "<leader>m", group = "markdown" },
           { "<leader>q", group = "quit/session" },
+          { "<leader>r", group = "run" },
           { "<leader>s", group = "search" },
           { "<leader>t", group = "test" },
           { "<leader>u", group = "ui/toggles" },

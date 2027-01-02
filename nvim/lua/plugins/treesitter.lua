@@ -53,14 +53,37 @@ return {
       end
       ts.setup({})
 
-      -- Enable native treesitter highlighting (skip latex so vimtex owns it)
+      local parser_set = {}
+      for _, p in ipairs(parsers) do
+        parser_set[p] = true
+      end
+      local install_attempted = {}
+
+      -- Enable native treesitter highlighting & folding (skip latex so vimtex owns it)
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("user_treesitter_start", { clear = true }),
         callback = function(ev)
           if ev.match == "latex" or ev.match == "tex" or ev.match == "plaintex" then
             return
           end
-          pcall(vim.treesitter.start, ev.buf)
+          local started = pcall(vim.treesitter.start, ev.buf)
+          for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+            if started then
+              vim.wo[win].foldmethod = "expr"
+              vim.wo[win].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+            else
+              vim.wo[win].foldmethod = "indent"
+            end
+            vim.wo[win].foldlevel = 99
+          end
+
+          if not started and vim.fn.executable("tree-sitter") == 1 then
+            local lang = vim.treesitter.language.get_lang(ev.match)
+            if lang and parser_set[lang] and not install_attempted[lang] then
+              install_attempted[lang] = true
+              ts.install({ lang })
+            end
+          end
         end,
       })
 
