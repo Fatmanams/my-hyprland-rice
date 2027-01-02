@@ -146,6 +146,8 @@ map("n", "<leader>ua", toggles.toggle_animations, { desc = "Toggle Animations" }
 map("n", "<leader>uS", toggles.toggle_scroll, { desc = "Toggle Smooth Scroll" })
 map("n", "<leader>uC", toggles.toggle_smear, { desc = "Toggle Cursor Smear" })
 map("n", "<leader>uT", toggles.toggle_transparency, { desc = "Toggle Transparency" })
+map("n", "<leader>ug", toggles.toggle_indent_guides, { desc = "Toggle Indent Guides" })
+map("n", "<leader>uW", toggles.toggle_word_highlight, { desc = "Toggle Word Highlight" })
 map("n", "<leader>uf", function()
   vim.g.autoformat = not vim.g.autoformat
   vim.notify("Autoformat: " .. (vim.g.autoformat and "ON" or "OFF"), vim.log.levels.INFO, { title = "Format" })
@@ -168,3 +170,33 @@ map("n", "<leader>ud", function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = "Toggle Diagnostics" })
 map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
+
+-- Save and run current file in a Snacks terminal (Python, C, C++)
+map("n", "<leader>rr", function()
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == "" then
+    vim.notify("Save the buffer to a file before running", vim.log.levels.WARN, { title = "Run" })
+    return
+  end
+  vim.cmd("write")
+  local ft = vim.bo.filetype
+  local qfile = vim.fn.shellescape(file)
+  local qout = vim.fn.shellescape("/tmp/" .. vim.fn.fnamemodify(file, ":t:r"))
+  local cmd = nil
+  if ft == "python" then
+    cmd = "python3 " .. qfile
+  elseif ft == "c" then
+    cmd = "gcc -Wall -g " .. qfile .. " -o " .. qout .. " && " .. qout
+  elseif ft == "cpp" then
+    cmd = "g++ -std=c++20 -Wall -g " .. qfile .. " -o " .. qout .. " && " .. qout
+  else
+    vim.notify("No run command for filetype: " .. ft, vim.log.levels.WARN, { title = "Run" })
+    return
+  end
+  local ok, snacks = pcall(require, "snacks")
+  if ok and snacks.terminal then
+    snacks.terminal.open(cmd, { auto_close = false, interactive = true })
+  else
+    vim.notify("snacks.nvim terminal is unavailable", vim.log.levels.ERROR, { title = "Run" })
+  end
+end, { desc = "Save and Run File" })

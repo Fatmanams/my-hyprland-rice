@@ -82,4 +82,30 @@ function M.toggle_animations()
   apply_effects()
 end
 
+-- Toggle Snacks indent guides at runtime.
+function M.toggle_indent_guides()
+  M.toggle("indent_guides")
+  local ok, snacks = pcall(require, "snacks")
+  if ok and snacks.indent then
+    if M.indent_guides then
+      snacks.indent.enable()
+    else
+      snacks.indent.disable()
+    end
+  end
+end
+
+-- Toggle Snacks LSP word highlight at runtime.
+function M.toggle_word_highlight()
+  M.toggle("word_highlight")
+  local ok, snacks = pcall(require, "snacks")
+  if ok and snacks.words then
+    if M.word_highlight then
+      snacks.words.enable()
+    else
+      snacks.words.disable()
+    end
+  end
+end
+
 return M
