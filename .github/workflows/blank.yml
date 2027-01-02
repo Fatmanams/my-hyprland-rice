@@ -1,0 +1,134 @@
+name: Open Eww PR
+on: workflow_dispatch
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  eww-pr:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: https://github.com/${{ github.repository }}.git
+    steps:
+      - name: Build branch and open PR
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          # Builds the add-eww branch from dionysus and opens a PR. Merges nothing.
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          git clone -q "${REPO:-https://github.com/Fatmanams/my-hyprland-rice.git}" "$tmp/repo"
+          cd "$tmp/repo"
+          git checkout -qb add-eww
+          mkdir -p eww/scripts/{ascii,sys}
+          cat > eww/README.md <<'END_OF_FILE'
+          # Eww HUD
+
+          From [pewdiepie-archdaemon/dionysus](https://github.com/pewdiepie-archdaemon/dionysus), adapted for Fedora. See `LICENSE`.
+
+          Needs: eww, jq, lm_sensors, curl, cava, and nvidia-smi for GPU stats.
+
+          Install (when `~/.config/eww` does not exist yet), from the repo root:
+
+              cp -r eww ~/.config/eww
+              ~/.config/eww/autostart-eww.sh
+
+          - Window positions were made for the author's laptop and may need adjusting.
+          - Set `EWW_IFACE` to override the detected network interface.
+          - The visualizer uses a cava config; the author's is in `dionysus/dotfiles/cava`.
+          END_OF_FILE
+          cat > eww/LICENSE <<'END_OF_FILE'
+          Source: https://github.com/pewdiepie-archdaemon/dionysus (dotfiles/eww)
+          The author's note in that folder on the main branch reads: "MIT License, use as u want"
+
+          MIT License
+
+          Copyright (c) 2025 pewdiepie-archdaemon
+
+          Permission is hereby granted, free of charge, to any person obtaining a copy
+          of this software and associated documentation files (the "Software"), to deal
+          in the Software without restriction, including without limitation the rights
+          to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+          copies of the Software, and to permit persons to whom the Software is
+          furnished to do so, subject to the following conditions:
+
+          The above copyright notice and this permission notice shall be included in all
+          copies or substantial portions of the Software.
+
+          THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+          IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+          FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+          AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+          LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+          OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+          SOFTWARE.
+          END_OF_FILE
+          cat > eww/scripts/ascii/ascii_live_log.sh <<'END_OF_FILE'
+          #!/usr/bin/env bash
+          # Last 10 installed packages as a JSON array (Fedora/RPM).
+          rpm -qa --last | head -n 10 | awk '{print $1}' | jq -R -s -c 'split("\n")[:-1]'
+          END_OF_FILE
+          cat > eww/scripts/sys/sys_power_mode.sh <<'END_OF_FILE'
+          #!/usr/bin/env bash
+          # Current power profile.
+          powerprofilesctl get 2>/dev/null || tuned-adm active 2>/dev/null | sed 's/^.*: //' | grep . || echo N/A
+          END_OF_FILE
+          git add eww
+          git commit -qm "Add Eww notes, Fedora scripts and README"
+          new=1a5bdf4024693d462d6f6b0126095a2de39298ee  # dionysus branch
+          old=474a887182eb3b4c78f06040af1c9b2a0fd68d93  # main branch
+
+          git clone -q https://github.com/pewdiepie-archdaemon/dionysus.git "$tmp/d"
+          git -C "$tmp/d" archive "$new" dotfiles/eww | tar -x -C "$tmp"
+          cp -r "$tmp/dotfiles/eww/." eww/
+          git checkout -q HEAD -- eww  # keep this repo's versions
+          git -C "$tmp/d" show "$old:dotfiles/eww/autostart-eww.sh" > eww/autostart-eww.sh
+
+          # Detect the network interface instead of hardcoding it
+          cat > "$tmp/iface" <<'EOF'
+          iface="${EWW_IFACE:-$(ip route show default | awk '{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1); exit}}')}"
+          [ -n "$iface" ] || { echo 0; exit 0; }
+          EOF
+          for f in eww/scripts/net/net_{download,upload}.sh; do
+            sed -i -e "/^iface=\"wlp4s0\"/r $tmp/iface" -e '/^iface="wlp4s0"/d' "$f"
+          done
+
+          # Check the VPN without sudo, and drop the unused country lookup
+          sed -i 's#^if sudo /usr/bin/ipsec statusall.*#if ip a | grep -q "inet 10\\.6\\."; then#' \
+            eww/scripts/net/net_vpn_{bar,status}.sh
+          sed -i '/country/d' eww/scripts/net/net_vpn_status.sh
+
+          chmod +x eww/autostart-eww.sh eww/scripts/*/*.sh eww/scripts/audio/audio_visualizer.py
+          git add eww
+          git commit -qm "Add Eww HUD from dionysus"
+          mkdir -p dionysus/main-only
+          git -C "$tmp/d" archive "$new" | tar -x -C dionysus
+          git -C "$tmp/d" diff -z --no-renames --name-only --diff-filter=D "$old" "$new" |
+            xargs -0 git -C "$tmp/d" archive "$old" -- | tar -x -C dionysus/main-only
+          # a link to a path on the author's own machine, useless elsewhere
+          rm -f dionysus/main-only/dotfiles/hypr/keybinds.conf
+          cat > dionysus/CREDIT.md <<'END_OF_FILE'
+          # Credit
+
+          Unmodified files by pewdiepie-archdaemon:
+          https://github.com/pewdiepie-archdaemon/dionysus
+
+          Copied on the understanding that the author calls it open source.
+          The MIT license of this repository does not cover this folder.
+          They will be removed if the author asks.
+          END_OF_FILE
+          git add -f dionysus
+          git commit -qm "Add upstream dionysus dotfiles with credit"
+          git push -u origin add-eww
+          gh pr create --base main --head add-eww --title "Add Eww HUD from dionysus" --body "Adds the Eww HUD from pewdiepie-archdaemon/dionysus (MIT note kept in eww/LICENSE).
+
+          - Detects the network interface instead of wlp4s0
+          - Checks the VPN without sudo
+          - Fedora version of the live log, adds the missing power mode script
+          - dionysus/ holds an unmodified copy of the upstream dotfiles, plus the files found only on main
+
+          Only syntax and file references were checked; Eww itself was not run."
