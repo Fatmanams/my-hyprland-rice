@@ -50,6 +50,7 @@ LaTeX and Markdown. Keep Omarchy theme support working.
 | `lua/plugins/ui.lua` | lualine, dropbar, noice, trouble, todo comments, cursor |
 | `lua/plugins/bufferline.lua` | Buffer tabs |
 | `lua/plugins/pdf.lua` | PDF viewer (pdf-view.nvim) and TeX forward search |
+| `lua/plugins/tools.lua` | yazi, grug-far search/replace, iron.nvim Python REPL |
 | `lua/plugins/colorscheme.lua` | Tokyo Night, Monokai overrides, Omarchy theme specs |
 
 ## Conventions
@@ -59,7 +60,7 @@ LaTeX and Markdown. Keep Omarchy theme support working.
   unless it must be ready at startup.
 - One concern per file in `lua/plugins/`. Every key mapping needs a `desc`.
 - Key groups: `<leader>` + `b` buffer, `c` code, `d` debug, `f` file, `g` git,
-  `gh` hunks, `m` markdown, `q` session, `s` search, `t` test, `u` toggles, `w` windows,
+  `gh` hunks, `i` repl, `m` markdown, `q` session, `s` search, `t` test, `u` toggles, `w` windows,
   `x` diagnostics, `<tab>` tabs. `gs` is surround. Check `:verbose map <key>`
   and which prefixes share it before adding a key.
 - A missing external tool must not raise an error at startup or on file open.

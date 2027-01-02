@@ -37,6 +37,7 @@ return {
           { "<leader>f", group = "file/find" },
           { "<leader>g", group = "git" },
           { "<leader>gh", group = "hunks" },
+          { "<leader>i", group = "repl" },
           { "<leader>m", group = "markdown" },
           { "<leader>q", group = "quit/session" },
           { "<leader>s", group = "search" },

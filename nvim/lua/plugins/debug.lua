@@ -5,6 +5,7 @@ return {
     dependencies = {
       "rcarriga/nvim-dap-ui",
       "mfussenegger/nvim-dap-python",
+      { "theHamsta/nvim-dap-virtual-text", opts = {} },
     },
     keys = {
       { "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, desc = "Breakpoint Condition" },
