@@ -1,75 +1,47 @@
 # NVIM-UPGRADE.md
 
-Plan to migrate off the LazyVim distro into a self-owned, polished, fast, smooth Neovim config.
+Migration notes for moving `nvim/` off LazyVim into a standalone, modular Neovim config using `lazy.nvim`.
 
-## Setup & Reference
-- OS: Linux (Fedora now, maybe Gentoo later) + Windows
-- Terminal / Font: Ghostty or Kitty (Linux), JetBrainsMono Nerd Font
-- Languages: Python first (+ md, json, Rust, C/C++/cmake, Lua, SQL, Web/TS/JS, LaTeX)
-- Reference repo: `/home/antigravity/LazyVim-ref` (`--depth 1`, requires Neovim >= 0.11.2)
-- Local `nvim --version`: `NVIM v0.13.0` (installed in `~/.local/bin/nvim` on Ubuntu 24.04.5 VM for headless tests)
+## Setup & Target Environment
+- Main target: Linux (Fedora), Ghostty, Hyprland, JetBrainsMono Nerd Font (with `pwsh` shell fallback on Windows in `lua/config/options.lua`)
+- Languages: Python first (+ Markdown, JSON/YAML, Rust, C/C++/CMake, Lua, SQL, Web/TS/JS, LaTeX)
+- Verification VM: Ubuntu 24.04 with `NVIM v0.13.0` (`~/.local/bin/nvim`) and `stylua 2.7.0` (`~/.local/bin/stylua`)
 
-## Scan Summary
-Migrated `nvim/` off LazyVim v8 (`lazyvim.json` and `transparent.nvim` removed) to a standalone 45-plugin config.
+## Current Config Summary (`main`)
+Standalone `lazy.nvim` config (`lazy-lock.json`: 65 plugins total; 53 active when Omarchy is absent, 12 Omarchy theme plugins conditional on `omarchy.is_present()`).
 
-- Manager: `lazy.nvim` (`defaults.lazy=true`, `checker.enabled=false`, `rocks.enabled=false`, `netrwPlugin` disabled)
-- UI/Theme: `tokyonight-night` (native transparency, `priority=1000`) + shared `lua/config/palette.lua`; `snacks` (`"FATMAN"` dashboard with Nerd Font icons, explorer, picker, scroll); `bufferline` (`snacks_layout_box` offset); `lualine`; `dropbar`; `noice`; `trouble` + `todo-comments`; `smear-cursor.nvim`
-- LSP/Completion: `mason.nvim` (minimal) + native `vim.lsp.config` (0.11+); `lazydev.nvim` (removed `neodev` from `.neoconf.json`); `blink.cmp` + `friendly-snippets`; `conform.nvim` + `nvim-lint`; Python (`pyright`/`basedpyright` + `ruff` hover-off + `venv-selector.nvim`)
-- Languages & Tools: Markdown, JSON, Rust (`rustaceanvim` + `crates.nvim`), C/C++/cmake (`clangd` + `clangd_extensions`), Lua, SQL (`vim-dadbod-ui` + `blink.cmp` source), Web/TS/JS (`vtsls`, `eslint_d`, `prettier`), LaTeX (`vimtex` + `texlab`), `nvim-dap` + `dap-ui` + `dap-python`, `neotest` + `neotest-python`
+- **Manager**: `lazy.nvim` (`defaults.lazy = true`, `checker.enabled = false`, `rocks.enabled = false`, `netrwPlugin` disabled)
+- **Theme / UI**: `tokyonight-night` (`transparent = true`, `priority = 1000`) + shared `lua/config/palette.lua`; `lua/config/omarchy.lua` (live theme tracking for Omarchy 3 & 4, `:OmarchyReload`, upfront declaration of all 13 Omarchy theme plugins with single unified `omacom/aether.nvim` v3); `snacks.nvim` (`"FATMAN"` dashboard, explorer, picker, image with `"pdf"` excluded, indent, scope, words, input, notifier, scroll); `bufferline.nvim` (Monokai colors under `tokyonight` only, `snacks_layout_box` offset); `lualine.nvim` (Monokai theme under `tokyonight-night`, `"auto"` otherwise; currently includes `lazy.status` segment); `dropbar.nvim`; `noice.nvim`; `trouble.nvim` + `todo-comments.nvim`; `smear-cursor.nvim`
+- **LSP / Completion**: `mason.nvim` + `mason-tool-installer.nvim` (manual `:MasonToolsInstall`, `run_on_start = false`) + native `vim.lsp.config` (0.11+); `lazydev.nvim` (`ft = "lua"`); `symbol-usage.nvim` (Python/C/C++); `blink.cmp` + `friendly-snippets`; `conform.nvim` + `nvim-lint`; Python (`pyright` / `basedpyright` toggle + `ruff` hover-off + `venv-selector.nvim`)
+- **Languages & Tools**: Markdown (`render-markdown.nvim`, `live-preview.nvim`, `img-clip.nvim`, `bullets.vim`), JSON/YAML (`SchemaStore.nvim`), Rust (`rustaceanvim` + `crates.nvim`), C/C++/CMake (`clangd` + `clangd_extensions.nvim` + `codelldb` if on `PATH`), Lua, SQL (`vim-dadbod-ui` + `blink.cmp` source, `db_ui_execute_on_save = 0`), Web/TS/JS (`vtsls`, `eslint_d`, `prettier`), LaTeX (`vimtex` with `zathura_simple` + `texlab`), PDF viewer (`rohit746/pdf-view.nvim` v0.8.0 + `<localleader>p` forward search), sessions (`persistence.nvim`), debugging (`nvim-dap` + `nvim-dap-ui` + `nvim-dap-python`), testing (`neotest` + `neotest-python`)
+- **Treesitter**: `nvim-treesitter` (`main` branch) + `nvim-treesitter-context` + `nvim-treesitter-textobjects` (`main` branch for `mini.ai`); `:TSInstallAll` installs all 34 configured parsers
 
-## Baselines (VM, NVIM v0.13.0)
-- `checkhealth lazy`: ✅ (0 errors, 0 warnings)
-- `checkhealth vim.lsp`: ✅
-- `checkhealth mason`: v2.3.1 ✅ (optional warnings only for `luarocks`, `julia`)
-- `checkhealth snacks`: priority warning fixed (`priority=1000`); optional `snacks.image` tools absent on headless VM
-- `checkhealth noice`: 0 errors (optional `regex`/`bash` TS parsers installed via `:TSInstallAll`)
-- `--startuptime` (5-run avg, 45 plugins): `36.96 ms` (Group 1: `27.4 ms` · Group 2: `38.3 ms` · Group 3: `34.2 ms` · Final: `36.96 ms`)
-- Cross-platform audit: clean (no hardcoded `/home`, `/usr`, `/bin`, or `io.popen`)
-- Local verification pending on Fedora/Windows: Ghostty/Kitty transparency, Nerd Font glyphs, `:TSInstallAll`, `fd-find` for `venv-selector.nvim`, `debugpy`/`pytest`, and buffer-local LSP maps on live files
+## Baselines (Ubuntu 24.04 VM, `NVIM v0.13.0`, Omarchy absent)
+- `--startuptime` (5-run headless average, 53 active plugins): `30.6 ms` (`28.37`, `31.16`, `31.45`, `31.57`, `30.47 ms`)
+- `checkhealth pdf-view` (in `tmux`): Neovim 0.13.0 OK, `termguicolors` OK, cell size OK; expected errors for missing `mutool` and `TERM_PROGRAM=tmux`
+- Omarchy live-switch test (fake dir under `XDG_STATE_HOME/omarchy`): `catppuccin-mocha` (dark) → `gruvbox` (dark) → `flexoki` (`light.mode`, light) → `catppuccin-mocha` (dark) via `:OmarchyReload`, plus atomic dir swap watcher to `gruvbox`, `hackerman` unifying `bjarneo/aether.nvim` → `omacom/aether.nvim` (v3, single entry), and `bufferline` Monokai highlights (`0` keys outside `tokyonight`, `19` under `tokyonight-night`)
+- Local verification pending on Fedora: Ghostty/Kitty graphics & transparency, Nerd Font glyphs, `mutool`/`synctex` interactive PDF viewing, `latexmk`, `:TSInstallAll`, `fd-find` for `venv-selector.nvim`, `debugpy`/`pytest`, and live LSP attachments
 
-## Ratings (/10) — Before → After
-- Looks: `7 → 9` (shared Monokai palette, native transparency, restored dashboard icons, `lualine`, `dropbar`, `noice`)
-- Animations: `6 → 9` (`snacks.scroll` + snappy `smear-cursor.nvim`, centralized in `toggles.lua`, dropped `mini.animate` overlap)
-- Startup: `5 → 9` (`36.96 ms` 5-run avg across 45 lazy-loaded plugins; `netrwPlugin`, `checker`, and `rocks` disabled)
-- Features: `8 → 9` (full IDE parity with `blink.cmp`, native LSP, `conform`, `nvim-lint`, `trouble`, `dap`, `neotest`, `dadbod`)
-- Keymaps: `4 → 9` (owned Space-leader groups in `keymaps.lua` + `CHEATSHEET.md`, `which-key` helix preset, verified conflict-free)
-- Structure: `4 → 9` (modular, zero LazyVim wrapper, single `toggles.lua` & `palette.lua`, cross-platform Linux/Windows)
-- Python: `7 → 9` (`pyright`/`basedpyright` toggle + `ruff` hover-off + `venv-selector` + `ruff_format` + `dap-python` + `neotest-python`)
+## Completed Phases (on `main`)
 
-## Ordered Features (Implementation Checklist)
+### Core, Theme, LSP & UI
+- [x] Standalone `lazy.nvim` bootstrap (`defaults.lazy = true`, `checker = false`, `rocks = false`, `netrwPlugin` disabled) and central `lua/config/toggles.lua`
+- [x] Core `options.lua`, `autocmds.lua`, and `keymaps.lua` (Space leader; which-key group declarations live in `lua/plugins/core.lua`)
+- [x] Shared `lua/config/palette.lua` + `tokyonight.nvim` (`night`, `transparent = true`, `priority = 1000`)
+- [x] `mini.icons`, `which-key.nvim` (helix preset), `gitsigns.nvim`, `flash.nvim`, `mini.ai` (+ `nvim-treesitter-textobjects`), `mini.pairs`, `mini.surround`, `ts-comments.nvim`
+- [x] `lazydev.nvim`, `mason.nvim`, `mason-tool-installer.nvim`, native `vim.lsp.config`, `symbol-usage.nvim` (PR #8)
+- [x] `nvim-treesitter` (`main`, 34 parsers via `:TSInstallAll`) + `nvim-treesitter-context`
+- [x] `blink.cmp` + `friendly-snippets`, `conform.nvim`, `nvim-lint`
+- [x] Python stack (`pyright`/`basedpyright`, `ruff` hover-off, `venv-selector.nvim`)
+- [x] `snacks.nvim`, `bufferline.nvim`, `lualine.nvim`, `dropbar.nvim`, `noice.nvim`, `trouble.nvim`, `todo-comments.nvim`, `smear-cursor.nvim`
+- [x] `persistence.nvim` session management and keymap fixes (PR #2, PR #3)
+- [x] `vimtex`, Hyprland xkb reset, `codelldb` config, extra LSP servers (PR #6)
+- [x] Markdown workflow: `live-preview.nvim`, `img-clip.nvim`, `bullets.vim`, math split (PR #9)
+- [x] `nvim-dap` + `nvim-dap-ui` + `nvim-dap-python`; `neotest` + `neotest-python`
+- [x] Phase 6: `rohit746/pdf-view.nvim` v0.8.0, removed `config/pdf.lua` and legacy PDF commands from `config/lazy.lua`, mapped `<localleader>p` in `tex` buffers, kept `zathura_simple` for VimTeX (PR #10)
+- [x] Phase 7: Omarchy 3 & 4 support in `config/omarchy.lua`, all 13 theme plugins declared up front in `plugins/colorscheme.lua` with `lazy = true` & `cond = omarchy.is_present()`, unified `aether` v3, `require("lazy").load` before setup, `:OmarchyReload`, Monokai bufferline only under `tokyonight` (PR #13)
 
-### 0. First Steps
-- [x] Branch backup (`feat/nvim-upgrade`, PR #24) — done
-- [x] Central toggles file (`lua/config/toggles.lua`) for animations & visual effects — done + tested
-
-### 1. Core & Theme Fixes
-- [x] Standalone `lazy.nvim` bootstrap (`defaults.lazy=true`, `checker=false`, `rocks=false`, disable `netrwPlugin`); remove LazyVim wrapper & `lazyvim.json` — done + tested (`27.4 ms`)
-- [x] Core `options.lua`, `autocmds.lua`, and owned `keymaps.lua` (Space leader, `<leader>f/c/g/b/x/s/u`) — done + tested
-- [x] Shared `lua/config/palette.lua` (Monokai hex table) — done + tested
-- [x] `tokyonight.nvim` (`night`, `transparent=true`, `priority=1000`, Monokai syntax + LSP tokens); drop `transparent.nvim` — done + tested
-- [x] `mini.icons` (mocks `nvim-web-devicons`), `which-key.nvim` (helix preset), `gitsigns.nvim` — done + tested
-- [x] `flash.nvim`, `mini.ai`, `mini.pairs`, `mini.surround`, `ts-comments.nvim` — done + tested
-
-### 2. LSP, Completion, Python & Languages
-- [x] `lazydev.nvim` (`ft="lua"`); remove deprecated `neodev` from `.neoconf.json` — done + tested
-- [x] Minimal `mason.nvim` + native `vim.lsp.config` (0.11+) setup & keymaps — done + tested
-- [x] `nvim-treesitter` (`main` branch) + `treesitter-context` (parsers for all selected langs) — done + tested
-- [x] `blink.cmp` + `friendly-snippets` (Rust completion, auto-brackets, cmdline, `lazydev` + `dadbod`) — done + tested
-- [x] `conform.nvim` (format-on-save: `ruff_format`, `stylua`, `prettier`, LSP fallback) + `nvim-lint` (`eslint_d`, `markdownlint-cli2`) — done + tested
-- [x] Python stack: `pyright` (switchable to `basedpyright`) + `ruff` (`hoverProvider=false`) + `venv-selector.nvim` (auto `fd`/`fdfind`) — done + tested
-- [x] Other langs (lazy by ft): Markdown, JSON, Rust, C/C++ (clangd/cmake), Lua, SQL (`vim-dadbod-ui`), Web/TS/JS, LaTeX — done + tested
-
-### 3. UI Polish & Animations
-- [x] `snacks.nvim`: dashboard (`"FATMAN"`, Nerd Font icons), explorer, picker, indent, scope, words, input, notifier, scroll — done + tested (`priority=1000`)
-- [x] `bufferline.nvim` (shared Monokai palette, transparent, `always_show_bufferline=true`, `snacks_layout_box` offset) — done + tested
-- [x] `lualine.nvim` (transparent/matching theme, git, diagnostics, relative path, lazy/noice/dap status) — done + tested
-- [x] `dropbar.nvim` (clickable winbar breadcrumbs) — done + tested
-- [x] `noice.nvim` (floating cmdline, LSP hover, mini routes; `signature` left to `blink.cmp`) — done + tested
-- [x] `trouble.nvim` + `todo-comments.nvim` (diagnostics, symbols, TODO drawers) — done + tested
-- [x] `smear-cursor.nvim` (expressive cursor glide; drop `mini.animate`) — done + tested
-- [x] Omarchy theme-changer compatibility (`lua/config/omarchy.lua`): passively tracks Omarchy 3 & 4 (`aether.nvim` v3 + atomic dir watcher, strips `LazyVim`, no Neovim switcher keys) — done + tested
-
-### 4. Optional Tools (Debug & Tests)
-- [x] `nvim-dap` + `nvim-dap-ui` + `nvim-dap-python` (`debugpy-adapter`) — done + tested
-- [x] `neotest` + `neotest-python` (`pytest` runner) — done + tested
-- [x] Cross-platform audit, `CHEATSHEET.md`, and final 5-run startup baseline (`36.96 ms`) — done + tested
+## Pending Phases
+- [ ] Phase 8 (`feat/nvim-tools`): `yazi.nvim`, `nvim-dap-virtual-text`, `grug-far.nvim`, `iron.nvim` (Python REPL, `<leader>i` group)
+- [ ] Phase 9 (`feat/nvim-extras`): `LuaSnip` v2 + `luasnip-latex-snippets.nvim`, `<leader>rr` file runner (`<leader>r` group), Treesitter folding & CLI-gated parser auto-install, `<leader>ug` & `<leader>uW` toggles
+- [ ] Phase 10 (`chore/nvim-cleanup`): remove `nvim/.neoconf.json` and root `nvim.log`, ignore `*.log` in root `.gitignore`, remove `lazy.status` from `plugins/ui.lua`, rewrite `nvim/README.md`, generate `nvim/CHEATSHEET.md` from Neovim's reported maps, update `nvim/AGENTS.md`
